@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Büro 5.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Büro 5.0 – Master-Cockpit &amp; Google Workspace Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #0f172a; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .app-tab-active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #ffffff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); }
+    .custom-scrollbar::-webkit-scrollbar { width: 7px; height: 7px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP MASTER-NAVIGATION -->
+  <header class="bg-slate-950 text-white sticky top-0 z-40 shadow-xl border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-indigo-500 to-violet-600 flex items-center justify-center shadow-lg">
+            <i data-lucide="layout-grid" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Büro 5.0 &ndash; Master-Cockpit</h1>
+              <button type="button" onclick="openMandantModal()" title="Mandanten- &amp; Bankdaten bearbeiten" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="building-2" class="w-3 h-3"></i>
+                <span id="headerMandantBadge">Mein Betrieb (Einrichten)</span>
+                <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-75"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">Alle 5 Werkzeuge &amp; Google Workspace in einer App</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openMandantModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Mandant &amp; Bank</span>
+          </button>
+          <button type="button" onclick="exportHubBackup()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Backup sichern</span>
+          </button>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Backup laden</span>
+            <input type="file" accept=".json" class="hidden" onchange="importHubBackup(event)" />
+          </label>
+          <button type="button" onclick="openResetDataModal()" title="Alte Daten in diesem Browser löschen" class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-medium border border-rose-800/70 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span>Reset</span>
+          </button>
+          <div id="workspaceStatusBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400" id="workspaceDot"></span>
+            <span id="workspaceStatusText">Lokal aktiv</span>
+          </div>
+          <button type="button" onclick="openGoogleWorkspaceModal()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span>Google Drive &amp; Mail</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+        <button type="button" onclick="switchAppModule('prio')" id="nav-prio" class="app-tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>1. Prioritäten &amp; Radar</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[11px] font-mono" id="badge-prio">0</span>
+        </button>
+
+        <button type="button" onclick="switchAppModule('mail')" id="nav-mail" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center gap-2 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+          <span>2. Posteingang &amp; Schutzschild</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-mono" id="badge-mail">0</span>
+        </button>
+
+        <button type="button" onclick="switchAppModule('datev')" id="nav-datev" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center gap-2 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+          <span>3. Buchungsstapel, EÜR &amp; Steuer</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-mono" id="badge-datev">0</span>
+        </button>
+
+        <button type="button" onclick="switchAppModule('datanorm')" id="nav-datanorm" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center gap-2 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
+          <span>4. Forma DATANORM &amp; UGS</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-mono" id="badge-datanorm">0</span>
+        </button>
+
+        <button type="button" onclick="switchAppModule('email')" id="nav-email" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center gap-2 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="mail" class="w-4 h-4 text-sky-400"></i>
+          <span>5. Mail-Client (Gmail &amp; KI)</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-mono" id="badge-email">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BROWSER-DATEN LÖSCHEN / RESET MODAL -->
+  <div id="resetDataModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-rose-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="trash-2" class="w-5 h-5 text-rose-400"></i>
+          <h3 class="text-sm sm:text-base font-bold">Lokale Browser-Daten bereinigen</h3>
+        </div>
+        <button type="button" onclick="closeResetDataModal()" class="p-1 rounded-lg hover:bg-rose-900 text-rose-200 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs text-slate-700">
+        <p class="leading-relaxed">
+          Wähle aus, welche lokal in diesem Browser gespeicherten Daten du löschen möchtest (Tipp: vorher ggf. oben auf <strong>„Backup sichern“</strong> klicken):
+        </p>
+        <div class="space-y-2">
+          <button type="button" onclick="clearSpecificModuleData('DATEV')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-left flex items-center justify-between cursor-pointer transition">
+            <div>
+              <div class="font-bold text-slate-900">Nur Buchungsstapel &amp; EÜR leeren (Modul 3)</div>
+              <div class="text-[11px] text-slate-500">Löscht nur die geladenen Buchungssätze – Mandant, Post &amp; Radar bleiben erhalten</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button type="button" onclick="clearSpecificModuleData('MOVEMENTS')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-left flex items-center justify-between cursor-pointer transition">
+            <div>
+              <div class="font-bold text-slate-900">Alle Bewegungsdaten leeren (Module 1–5)</div>
+              <div class="text-[11px] text-slate-500">Löscht Radar, Post, Buchungen, Artikel &amp; Mails – deine Mandanten- &amp; Google-Daten bleiben</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button type="button" onclick="clearSpecificModuleData('ALL')" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left flex items-center justify-between cursor-pointer transition">
+            <div>
+              <div class="font-bold text-rose-900">Komplett-Reset (gesamten Browser-Speicher dieser App löschen)</div>
+              <div class="text-[11px] text-rose-700">Setzt alles inkl. Mandant &amp; älterer Speicherstände restlos auf Null zurück</div>
+            </div>
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
+          </button>
+        </div>
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="closeResetDataModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANDANTEN- & BANKVERBINDUNGS-MODAL -->
+  <div id="mandantModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="building-2" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-sm sm:text-base font-bold">Mandanten-Stammdaten &amp; Bankverbindung</h3>
+        </div>
+        <button type="button" onclick="closeMandantModal()" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveMandantForm(event)" class="p-5 overflow-y-auto custom-scrollbar space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 flex items-start justify-between gap-3">
+          <div>
+            <strong>100 % lokal gespeichert:</strong> Diese Angaben werden ausschließlich lokal in deinem Browser gespeichert und für deine <strong>SEPA-XML-Überweisungen</strong>, <strong>Antwort- &amp; Mail-Signaturen</strong>, <strong>DATEV-Exporte</strong> und <strong>DATANORM-Dateien</strong> verwendet.
+          </div>
+          <button type="button" onclick="clearMandantFields()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-emerald-300 text-[11px] font-bold text-slate-700 cursor-pointer">
+            Felder leeren
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Betrieb &amp; Absender (für Briefe &amp; E-Mails)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Firmenname / Betrieb *</label>
+              <input type="text" id="mdCompany" required placeholder="z. B. Muster Schreinerei GmbH" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Inhaber / Ansprechpartner</label>
+              <input type="text" id="mdOwner" placeholder="z. B. Max Mustermann" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Straße &amp; Hausnummer</label>
+              <input type="text" id="mdStreet" placeholder="z. B. Musterstraße 12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">PLZ &amp; Ort</label>
+              <input type="text" id="mdZipCity" placeholder="z. B. 80331 München" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon</label>
+              <input type="text" id="mdPhone" placeholder="z. B. 089 / 123456" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">E-Mail-Adresse</label>
+              <input type="email" id="mdEmail" placeholder="z. B. info@musterbetrieb.de" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600">2. Eigene Bankverbindung (wichtig für SEPA-XML Online-Banking &amp; Belege)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bankname</label>
+              <input type="text" id="mdBankName" placeholder="z. B. Hausbank" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Eigene IBAN (Auftraggeber SEPA)</label>
+              <input type="text" id="mdIban" placeholder="DE00 0000 0000 0000 0000 00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">BIC</label>
+              <input type="text" id="mdBic" placeholder="BIC..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600">3. Steuer &amp; DATEV-Kenndaten (optional)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Steuernr. / USt-ID</label>
+              <input type="text" id="mdTaxId" placeholder="DE..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">DATEV Berater-Nr.</label>
+              <input type="text" id="mdDatevBerater" placeholder="z. B. 12345" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">DATEV Mandanten-Nr.</label>
+              <input type="text" id="mdDatevMandant" placeholder="z. B. 10001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">GewSt-Hebesatz (%)</label>
+              <input type="number" id="mdHebesatz" min="200" max="600" placeholder="350" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="closeMandantModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Abbrechen
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Mandanten-Daten speichern</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GOOGLE WORKSPACE ANBINDUNGS-MODAL (DRIVE, GMAIL & KALENDER) -->
+  <div id="googleWorkspaceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i>
+          <h3 class="text-sm sm:text-base font-bold">Google Workspace Hub (Drive, Gmail &amp; Kalender)</h3>
+        </div>
+        <button type="button" onclick="closeGoogleWorkspaceModal()" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-xs text-sky-950 space-y-1.5">
+          <div class="font-bold text-sky-900 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
+            <span>100 % eigene Anbindung pro Gerät / Nutzer</span>
+          </div>
+          <p class="leading-relaxed">
+            Deine Google OAuth Client-ID und dein Login-Token werden <strong>nur lokal in deinem Browser</strong> gespeichert.
+            Trage in deiner eigenen Google Cloud Console unter <em>Autorisierte JavaScript-Quellen</em> einmalig die aktuelle Domain (<code id="gwsOriginHint" class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-mono">https://...</code>) ein.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google OAuth 2.0 Client-ID</label>
+          <input type="text" id="gwsClientIdInput" placeholder="1234567890-abcdefg.apps.googleusercontent.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="connectGoogleWorkspace()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span id="gwsConnectBtnLabel">Mit Google verbinden (Gmail, Drive &amp; Kalender)</span>
+          </button>
+          <button type="button" onclick="disconnectGoogleWorkspace()" class="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+            Trennen
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 space-y-2.5">
+          <div class="text-xs font-bold text-slate-800">Direkt-Synchronisation (Cloud &harr; Cockpit)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="syncGmailAndCalendar()" class="p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>Gmail &amp; Kalender jetzt abrufen</span>
+            </button>
+            <button type="button" onclick="fetchGoogleCalendarToPrio()" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i data-lucide="calendar" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>Kalender (14 Tage) ins Radar</span>
+            </button>
+            <button type="button" onclick="saveBackupToGoogleDrive()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-600 shrink-0"></i>
+              <span>Cockpit-Backup auf Drive sichern</span>
+            </button>
+            <button type="button" onclick="loadBackupFromGoogleDrive()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i data-lucide="download-cloud" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span>Cockpit-Backup von Drive laden</span>
+            </button>
+          </div>
+          <p id="gwsSyncStatusText" class="text-[11px] text-slate-500">Status: Noch nicht verbunden.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODUL 1: PRIORITÄTEN & RADAR -->
+  <main id="module-prio" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl border border-indigo-500/30">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Top-Hebel Empfehlung
+            </span>
+            <button type="button" onclick="loadHubDemoData()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 text-[11px] font-semibold transition cursor-pointer">
+              + Muster-Beispiele testen
+            </button>
+          </div>
+          <h2 id="prioTopTitle" class="text-lg sm:text-2xl font-extrabold leading-snug">
+            Bereit für deinen Start: Übernimm Post aus Modul 2 oder synchronisiere Gmail &amp; Google Kalender!
+          </h2>
+          <p id="prioTopReason" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Alle wichtigen Fristen, offenen Rechnungen, Termine und Aufträge landen hier automatisch nach Hebel-Score sortiert.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 shrink-0 min-w-[260px]">
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+            <div class="text-[11px] text-slate-300">Wertschöpfungs-Hebel</div>
+            <div class="text-lg font-extrabold text-emerald-400 font-mono" id="prioKpiValue">0,00 &euro;</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+            <div class="text-[11px] text-slate-300">Fällige Zahlungen</div>
+            <div class="text-lg font-extrabold text-rose-400 font-mono" id="prioKpiDue">0,00 &euro;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">1. Verbindlichkeiten &amp; OP</span>
+          <span class="text-[11px] font-mono text-slate-400" id="prioCountPay">0 Einträge</span>
+        </div>
+        <label class="border-2 border-dashed border-slate-200 hover:border-rose-400 bg-slate-50 rounded-xl p-3 text-center cursor-pointer transition">
+          <div class="text-xs font-semibold text-slate-700">Rechnungen / OP ablegen</div>
+          <div class="text-[10px] text-slate-400">PDF, CSV, Screenshot</div>
+          <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handlePrioFileUpload(event, 'PAYMENT')" />
+        </label>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">Forderungen &amp; Post</span>
+          <button type="button" onclick="quickAddPrioType('PAYMENT')" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 cursor-pointer">+ Zahlung</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">2. Kalender &amp; Mails</span>
+          <span class="text-[11px] font-mono text-slate-400" id="prioCountCal">0 Termine</span>
+        </div>
+        <label class="border-2 border-dashed border-slate-200 hover:border-indigo-400 bg-slate-50 rounded-xl p-3 text-center cursor-pointer transition">
+          <div class="text-xs font-semibold text-slate-700">Kalender (.ics) / Mail ablegen</div>
+          <div class="text-[10px] text-slate-400">.ics, .eml, PDF, Screenshot</div>
+          <input type="file" multiple accept=".ics,.eml,.pdf,image/*" class="hidden" onchange="handlePrioFileUpload(event, 'CALENDAR')" />
+        </label>
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="syncGmailAndCalendar()" class="text-[11px] font-bold text-sky-600 hover:text-sky-700 cursor-pointer flex items-center gap-1">
+            <i data-lucide="cloud" class="w-3 h-3"></i> Google Sync
+          </button>
+          <button type="button" onclick="quickAddPrioType('CALENDAR')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer">+ Termin</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">3. Projekte &amp; Angebote</span>
+          <span class="text-[11px] font-mono text-slate-400" id="prioCountProj">0 Projekte</span>
+        </div>
+        <label class="border-2 border-dashed border-slate-200 hover:border-emerald-400 bg-slate-50 rounded-xl p-3 text-center cursor-pointer transition">
+          <div class="text-xs font-semibold text-slate-700">Forma-Angebot / Projekt</div>
+          <div class="text-[10px] text-slate-400">PDF, CSV, Screenshot</div>
+          <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handlePrioFileUpload(event, 'PROJECT')" />
+        </label>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">Umsatz-Hebel</span>
+          <button type="button" onclick="quickAddPrioType('PROJECT')" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer">+ Projekt</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-violet-600">4. Protokoll &amp; Nachfrage</span>
+          <span class="text-[11px] font-semibold text-violet-500">KI-Direkt</span>
+        </div>
+        <textarea id="prioQuickInput" rows="2" placeholder="Protokoll, Mail oder Aufgabe eingeben..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+        <button type="button" onclick="addQuickPrioFromNote()" class="w-full py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">
+          Auswerten &amp; eintragen
+        </button>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setPrioFilter('ALL')" id="pfilt-ALL" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer">Alle</button>
+          <button type="button" onclick="setPrioFilter('TOP')" id="pfilt-TOP" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Top-Hebel (&ge; 75)</button>
+          <button type="button" onclick="setPrioFilter('PAYMENT')" id="pfilt-PAYMENT" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Zahlungen &amp; Post</button>
+          <button type="button" onclick="setPrioFilter('PROJECT')" id="pfilt-PROJECT" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Projekte &amp; Termine</button>
+        </div>
+        <button type="button" onclick="syncGmailAndCalendar()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Google Drive / Gmail / Kalender synchronisieren</span>
+        </button>
+      </div>
+
+      <div id="prioListContainer" class="divide-y divide-slate-200"></div>
+      <div id="prioEmptyState" class="py-10 text-center text-xs sm:text-sm text-slate-500">
+        Noch keine Aufgaben im Prioritäten-Radar. Lade oben eine Datei hinein oder lege eigene Einträge an.
+      </div>
+    </section>
+  </main>
+
+  <!-- MODUL 2: POSTEINGANG & SCHUTZSCHILD -->
+  <main id="module-mail" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Posteingang &amp; Schutzschild</h2>
+          <p class="text-xs text-slate-500">Fristen, Mahnungen &amp; Eingangspost erfassen &rarr; Reaktionsvorschlag, Radar oder Zahlungsliste &amp; SEPA-XML</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="pushAllMailToPrio()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            <span>Post ins 1. Prioritäten-Radar</span>
+          </button>
+          <button type="button" onclick="saveMailToFolder2026()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>In Rechnungseingang2026 speichern</span>
+          </button>
+          <button type="button" onclick="downloadMailZip2026()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+            <span>Monats- &amp; Post-ZIP</span>
+          </button>
+          <button type="button" onclick="downloadPaymentListCsv()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+            <span>Zahlungsliste (CSV)</span>
+          </button>
+          <button type="button" onclick="downloadSepaXml()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="landmark" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>SEPA-XML (<span id="sepaCount">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="w-full bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-[0.99] text-white rounded-2xl p-4 flex items-center justify-center gap-3 cursor-pointer shadow-md transition">
+          <i data-lucide="camera" class="w-6 h-6 shrink-0"></i>
+          <div>
+            <div class="text-sm font-extrabold leading-tight">Brief / Post fotografieren</div>
+            <div class="text-[11px] text-rose-100">Direkt mit der Handy-Kamera</div>
+          </div>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMailFileUpload(event)" />
+        </label>
+
+        <label class="w-full bg-slate-50 hover:bg-rose-50/40 border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-2xl p-4 flex items-center justify-center gap-3 cursor-pointer transition">
+          <i data-lucide="file-up" class="w-6 h-6 text-rose-600 shrink-0"></i>
+          <div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">PDF / Scan hochladen</div>
+            <div class="text-[11px] text-slate-500">Rechnungen, Bescheide, Briefe</div>
+          </div>
+          <input type="file" multiple accept=".pdf,image/*" class="hidden" onchange="handleMailFileUpload(event)" />
+        </label>
+      </div>
+
+      <form onsubmit="addQuickMailItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <input type="text" id="mailNewTitle" required placeholder="Empfänger / Betreff (z. B. Lieferant / Rechnung Nr.)" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+        <input type="text" id="mailNewIban" placeholder="Empfänger-IBAN (für SEPA-XML)" class="sm:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono" />
+        <input type="number" step="0.01" min="0" id="mailNewAmount" placeholder="Betrag €" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono" />
+        <input type="date" id="mailNewDue" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+        <button type="submit" class="sm:col-span-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 text-xs font-bold cursor-pointer">+</button>
+      </form>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+        <span>Erkannte Briefe &amp; Zahlungsfristen <button type="button" onclick="openMandantModal()" id="mailMandantIbanHint" class="ml-1 text-[11px] text-blue-600 hover:underline font-medium cursor-pointer">(Eigene Bankverbindung prüfen)</button></span>
+        <span class="font-mono font-bold text-slate-900" id="mailOpenSum">Offene Forderungen: 0,00 &euro;</span>
+      </div>
+
+      <div id="mailListContainer" class="divide-y divide-slate-200"></div>
+      <div id="mailEmptyState" class="py-8 text-center text-xs text-slate-500">Noch keine Briefe eingelesen. Fotografiere einen Brief oder lege oben einen Eintrag an.</div>
+    </section>
+  </main>
+
+  <!-- ANTWORT- & REAKTIONS-VORSCHLAG MODAL (MODUL 2) -->
+  <div id="mailReplyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-sm sm:text-base font-bold">Reaktionsvorschlag &amp; Antwort-Entwurf</h3>
+        </div>
+        <button type="button" onclick="closeMailReplyModal()" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+          <div class="font-bold flex items-center gap-1.5 text-amber-900">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+            <span>Empfohlene Reaktion:</span>
+          </div>
+          <p id="mailReplyAdvice" class="leading-relaxed"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="text-slate-500 font-semibold self-center">Tonfall / Art:</span>
+          <button type="button" onclick="switchMailReplyTone('FRIST')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 font-semibold cursor-pointer">Zahlungsaufschub / Frist</button>
+          <button type="button" onclick="switchMailReplyTone('RUECKFRAGE')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 font-semibold cursor-pointer">Beleg / Rückfrage</button>
+          <button type="button" onclick="switchMailReplyTone('BESTAETIGUNG')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 font-semibold cursor-pointer">Zahlung angekündigt</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Antwort-Entwurf (mit deiner Mandanten-Signatur)</label>
+          <textarea id="mailReplyText" rows="9" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeMailReplyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Schließen</button>
+          <button type="button" onclick="copyMailReplyText()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Antwort kopieren</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODUL 3: BUCHUNGSSTAPEL, EÜR, STEUER-SCHÄTZER, BWA & SuSa -->
+  <main id="module-datev" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Einnahmen / Umsatz (Brutto)</div>
+        <div class="text-2xl font-extrabold text-emerald-700 font-mono mt-1" id="datevKpiIn">0,00 &euro;</div>
+        <div class="text-xs font-semibold text-emerald-600/80 font-mono mt-0.5" id="datevKpiInNet">Netto: 0,00 &euro;</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Ausgaben / Kosten (Brutto)</div>
+        <div class="text-2xl font-extrabold text-slate-900 font-mono mt-1" id="datevKpiOut">0,00 &euro;</div>
+        <div class="text-xs font-semibold text-slate-500 font-mono mt-0.5" id="datevKpiOutNet">Netto: 0,00 &euro;</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Vorläufiges Ergebnis (Brutto)</div>
+        <div class="text-2xl font-extrabold text-blue-700 font-mono mt-1" id="datevKpiProfit">0,00 &euro;</div>
+        <div class="text-xs font-semibold text-blue-600/80 font-mono mt-0.5" id="datevKpiProfitNet">BWA-Netto: 0,00 &euro;</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>DATEV Export (SKR03)</span>
+          <button type="button" onclick="openMandantModal()" class="text-[11px] text-blue-600 hover:underline cursor-pointer">Mandant</button>
+        </div>
+        <button type="button" onclick="downloadDatevExtfCsv()" class="mt-2 w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>EXTF_Buchungsstapel.csv</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEUER-RÜCKLAGEN-SCHÄTZER (INKL. DOPPELZÄHLUNGS-SCHUTZ & 1800/1890 ERKENNUNG) -->
+    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-700 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="landmark" class="w-5 h-5 text-amber-400"></i>
+          <div>
+            <h3 class="text-sm font-extrabold">Steuer-Rücklagen-Schätzer (Richtgröße ohne AfA)</h3>
+            <p class="text-[11px] text-slate-300" id="taxSubInfo">Rechnet Privatentnahmen (1800) &amp; Privateinlagen (1890) in Konto &amp; Gegenkonto sauber heraus</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px]">
+          <select id="eurBasisMode" onchange="renderDatevModule()" class="rounded-lg bg-slate-950 border border-slate-600 px-2.5 py-1 text-white text-xs font-semibold">
+            <option value="AUTO_BANK" selected>Basis: Kontoauszug (EÜR – keine Doppelzählung)</option>
+            <option value="ALL_DOCS">Basis: Alle Zeilen (Bank + offene Belege)</option>
+          </select>
+          <label class="flex items-center gap-1.5 cursor-pointer" title="Rechnet unterjährige Monate für den ESt-Tarif (§ 32a Grundfreibetrag 12.096 €) auf 12 Monate hoch">
+            <input type="checkbox" id="taxAnnualize" onchange="renderDatevModule()" class="rounded border-slate-500" />
+            <span class="text-slate-300">Auf 12 Mon. hochrechnen</span>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <span class="text-slate-300">GewSt %:</span>
+            <input type="number" id="taxHebesatz" value="350" min="200" max="600" onchange="syncTaxSettingsToMandant()" class="w-16 rounded-lg bg-slate-950 border border-slate-600 px-2 py-1 font-mono text-white text-xs" />
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="taxKirchensteuer" onchange="syncTaxSettingsToMandant()" class="rounded border-slate-500" />
+            <span class="text-slate-300">KiSt (8 %)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div class="text-[11px] text-slate-300">USt-Zahllast / Vorsteuer</div>
+          <div class="text-lg font-extrabold font-mono text-amber-300" id="taxUst">0,00 &euro;</div>
+          <div class="text-[10px] text-slate-400" id="taxUstHint">19 % USt minus Vorsteuer</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div class="text-[11px] text-slate-300">ESt-Schätzung (§ 32a)</div>
+          <div class="text-lg font-extrabold font-mono text-sky-300" id="taxEst">0,00 &euro;</div>
+          <div class="text-[10px] text-slate-400" id="taxGainHint">Steuerl. Gewinn: 0,00 &euro;</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div class="text-[11px] text-slate-300">Gewerbesteuer (ab 24.500 €)</div>
+          <div class="text-lg font-extrabold font-mono text-purple-300" id="taxGewst">0,00 &euro;</div>
+          <div class="text-[10px] text-slate-400" id="taxPrivatHint">Privatentnahmen (1800): 0,00 &euro;</div>
+        </div>
+        <div class="bg-emerald-500/20 rounded-xl p-3 border border-emerald-400/30">
+          <div class="text-[11px] text-emerald-200 font-semibold">Empfohlene Rücklage</div>
+          <div class="text-lg font-extrabold font-mono text-emerald-300" id="taxTotal">0,00 &euro;</div>
+          <div class="text-[10px] text-emerald-200/80" id="taxTotalHint">Puffer fürs Finanzamt</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <label class="w-full bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-[0.99] text-white rounded-2xl p-4 flex items-center justify-center gap-3 text-left cursor-pointer shadow-md transition">
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="camera" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold leading-tight">Beleg / Tankquittung fotografieren</div>
+          <div class="text-[11px] text-blue-100 mt-0.5">Öffnet direkt deine Handy-Kamera</div>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDatevUpload(event, 'EXPENSE')" />
+      </label>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <i data-lucide="landmark" class="w-6 h-6 text-blue-600 mb-1.5"></i>
+          <span class="text-xs font-bold text-slate-800 leading-snug">1. Kontoauszug</span>
+          <span class="text-[10px] text-slate-500 mt-0.5">CSV / PDF</span>
+          <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handleDatevUpload(event, 'BANK')" />
+        </label>
+
+        <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-amber-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <i data-lucide="receipt" class="w-6 h-6 text-amber-600 mb-1.5"></i>
+          <span class="text-xs font-bold text-slate-800 leading-snug">2. Eingangsrechn.</span>
+          <span class="text-[10px] text-slate-500 mt-0.5">PDF / Fotos</span>
+          <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handleDatevUpload(event, 'EXPENSE')" />
+        </label>
+
+        <label class="bg-white rounded-2xl border-2 border-dashed border-amber-400 hover:border-amber-600 bg-amber-50/40 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <i data-lucide="folder-open" class="w-6 h-6 text-amber-700 mb-1.5"></i>
+          <span class="text-xs font-bold text-slate-900 leading-snug">2b. Ganzer Ordner</span>
+          <span class="text-[10px] text-slate-600 mt-0.5">Rechnungseingang</span>
+          <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleDatevFolderUpload(event, 'EXPENSE')" />
+        </label>
+
+        <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <i data-lucide="file-text" class="w-6 h-6 text-emerald-600 mb-1.5"></i>
+          <span class="text-xs font-bold text-slate-800 leading-snug">3. Ausgangsrechn.</span>
+          <span class="text-[10px] text-slate-500 mt-0.5">PDF / CSV</span>
+          <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handleDatevUpload(event, 'INCOME')" />
+        </label>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700">BWA-Monatsübersicht (Brutto &amp; Netto inkl. Ergebnis)</span>
+        </div>
+        <button type="button" onclick="downloadBwaCsv()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>BWA als CSV</span>
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-2.5">Monat</th>
+              <th class="p-2.5 text-right">Umsatz Brutto</th>
+              <th class="p-2.5 text-right">Umsatz Netto</th>
+              <th class="p-2.5 text-right">Ausgaben Brutto</th>
+              <th class="p-2.5 text-right">Ausgaben Netto</th>
+              <th class="p-2.5 text-right">BWA-Ergebnis (Netto)</th>
+            </tr>
+          </thead>
+          <tbody id="bwaTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <i data-lucide="scale" class="w-4 h-4 text-blue-600"></i>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Summen- und Saldenliste (SuSa SKR03)</span>
+          <select id="susaSourceFilter" onchange="renderDatevModule()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+            <option value="BANK" selected>Nur Kontoauszug (Bank/EÜR – Empfohlen)</option>
+            <option value="NO_DUP">Alle (Einnahmen nur Bank, ohne Doppeladdition)</option>
+          </select>
+        </div>
+        <button type="button" onclick="downloadSusaCsv()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>SuSa als CSV</span>
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-2.5">Konto</th>
+              <th class="p-2.5">Kontobezeichnung</th>
+              <th class="p-2.5 text-center">Anz.</th>
+              <th class="p-2.5 text-right">Summe Soll</th>
+              <th class="p-2.5 text-right">Summe Haben</th>
+              <th class="p-2.5 text-right">Endsaldo</th>
+              <th class="p-2.5 text-center">S/H</th>
+            </tr>
+          </thead>
+          <tbody id="susaTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">KI-Buchungsstapel &amp; Abgleich</span>
+          <select id="datevListFilter" onchange="renderDatevModule()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+            <option value="ALL">Alle Buchungen</option>
+            <option value="BANK">Nur Kontoauszug (EÜR-Basis)</option>
+            <option value="BANK_IN">Nur Bank-Eingänge (+)</option>
+            <option value="DOCS">Nur Belege / Rechnungen</option>
+            <option value="INCOME">Nur Einnahmen / Erlöse</option>
+            <option value="EXPENSE">Nur Ausgaben / Kosten</option>
+            <option value="PRIVAT">Nur Privat (1800 / 1890)</option>
+            <option value="STORNO">Nur Stornos &amp; Gutschriften (-GS)</option>
+            <option value="CHECK">Nur „Manuell prüfen“ (0,00 €)</option>
+          </select>
+          <button type="button" onclick="removeZeroManualBookings()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold cursor-pointer">
+            0,00 € Zeilen löschen
+          </button>
+          <button type="button" onclick="clearSpecificModuleData('DATEV')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            Stapel komplett leeren
+          </button>
+        </div>
+        <span class="text-xs text-slate-500">Automatischer Abgleich zwischen Kontoauszug &amp; Belegen</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-3">Datum</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Geschäftspartner &amp; Text</th>
+              <th class="p-3">Beleg-Nr.</th>
+              <th class="p-3 text-right">Brutto (&euro;)</th>
+              <th class="p-3">Konto / Gegenkonto</th>
+            </tr>
+          </thead>
+          <tbody id="datevTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div id="datevEmptyState" class="hidden py-10 text-center text-xs text-slate-500">Noch keine Buchungssätze im Stapel.</div>
+    </section>
+  </main>
+
+  <!-- MODUL 4: FORMA DATANORM & UGS -->
+  <main id="module-datanorm" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Forma DATANORM &amp; UGS Konverter</h2>
+          <p class="text-xs text-slate-500">Foto, PDF-Rechnung, CSV, UGL/UGS, Produkt-Link oder Text einlesen &rarr; DATANORM.001 / UGS / CSV für Sander &amp; Doll Forma</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="hubDnFormat" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+            <option value="DATANORM04" selected>DATANORM 4.0 (.001)</option>
+            <option value="UGS">UGS (.ugs)</option>
+            <option value="CSV">Forma CSV</option>
+          </select>
+          <button type="button" onclick="exportHubDatanorm()" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Exportieren</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="w-full bg-gradient-to-br from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.99] text-white rounded-2xl p-4 flex items-center justify-center gap-3 cursor-pointer shadow-md transition">
+          <i data-lucide="camera" class="w-6 h-6 shrink-0"></i>
+          <div>
+            <div class="text-sm font-extrabold leading-tight">Foto / Screenshot / Rechnung knipsen</div>
+            <div class="text-[11px] text-amber-100">Öffnet direkt deine Handy-Kamera</div>
+          </div>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleHubDnFiles(event)" />
+        </label>
+
+        <label class="w-full bg-slate-50 hover:bg-amber-50/40 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-2xl p-4 flex items-center justify-center gap-3 cursor-pointer transition">
+          <i data-lucide="file-up" class="w-6 h-6 text-amber-600 shrink-0"></i>
+          <div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">Jede Datei hochladen (PDF, CSV, UGL, UGS, Bild)</div>
+            <div class="text-[11px] text-slate-500">Mehrfachauswahl möglich (.pdf, .csv, .ugl, .ugs, .001, .txt, .jpg, .png)</div>
+          </div>
+          <input type="file" multiple accept=".pdf,.csv,.ugl,.ugs,.txt,.001,image/*" class="hidden" onchange="handleHubDnFiles(event)" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Produkt-Link (URL) einlesen</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="url" id="hubDnUrlInput" placeholder="https://www.haefele.de/de/produkt/..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono" />
+            <button type="button" onclick="parseHubDnUrl()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Auslesen</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Text / Excel / Warenkorb einfügen</span>
+          </label>
+          <div class="flex gap-2">
+            <textarea id="hubDnPasteInput" rows="1" placeholder="Art.-Nr.;Bezeichnung;EK-Preis oder Produkttext..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono"></textarea>
+            <button type="button" onclick="parseHubDnPaste()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">Übernehmen</button>
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="addHubDnArticle(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <input type="text" id="hubDnArtNr" required maxlength="15" placeholder="Art.-Nr. (z.B. 71B3550)" class="sm:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono" />
+        <input type="text" id="hubDnText1" required maxlength="40" placeholder="Bezeichnung / Kurztext 1" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" />
+        <input type="text" id="hubDnSupplier" placeholder="Lieferant (z.B. Großhandel)" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" />
+        <input type="number" id="hubDnEk" required step="0.01" min="0" placeholder="EK Netto €" class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono" />
+        <button type="submit" class="sm:col-span-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs font-bold cursor-pointer">+</button>
+      </form>
+
+      <div id="dnLoadingBar" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center gap-2">
+        <div class="w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin"></div>
+        <span id="dnLoadingText">Lese Datei aus...</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+              <th class="p-2.5">Art.-Nr.</th>
+              <th class="p-2.5">Bezeichnung</th>
+              <th class="p-2.5">Lieferant</th>
+              <th class="p-2.5 text-right">EK Netto</th>
+              <th class="p-2.5 text-center w-12"></th>
+            </tr>
+          </thead>
+          <tbody id="dnTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div id="dnEmptyState" class="py-8 text-center text-xs text-slate-500">Noch keine Artikel im Katalog. Lade oben ein Foto, eine PDF-Rechnung, CSV/UGL oder einen Link hinein.</div>
+    </section>
+  </main>
+
+  <!-- MODUL 5: VOLLWERTIGER MAIL-CLIENT -->
+  <main id="module-email" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="mail" class="w-5 h-5 text-sky-600"></i>
+            <span>Mail-Client (Gmail Live &amp; KI-Antworten)</span>
+          </h2>
+          <p class="text-xs text-slate-500">E-Mails direkt aus deinem Gmail-Postfach abrufen, beantworten oder als Aufgabe ins 1. Prioritäten-Radar schieben</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="fetchGmailInbox()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Gmail Posteingang abrufen</span>
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="file-up" class="w-3.5 h-3.5 text-slate-600"></i>
+            <span>.eml importieren</span>
+            <input type="file" multiple accept=".eml" class="hidden" onchange="handleEmlFileUpload(event)" />
+          </label>
+          <button type="button" onclick="composeNewEmail()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="pen-square" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Neue E-Mail</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 border border-slate-200 rounded-2xl overflow-hidden flex flex-col max-h-[560px]">
+          <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>Posteingang (<span id="emailCountLabel">0</span>)</span>
+            <button type="button" onclick="openGoogleWorkspaceModal()" class="text-[11px] text-blue-600 hover:underline cursor-pointer">Google-Konto verwalten</button>
+          </div>
+          <div id="emailListContainer" class="divide-y divide-slate-200 overflow-y-auto custom-scrollbar flex-1"></div>
+          <div id="emailEmptyState" class="py-12 px-4 text-center text-xs text-slate-500">
+            Noch keine E-Mails geladen. Klicke oben auf <strong>„Gmail Posteingang abrufen“</strong> (oder verbinde dein Konto über <em>Google Drive &amp; Mail</em>).
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/50 space-y-4">
+          <div id="emailReaderHeader" class="space-y-1 border-b border-slate-200 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-slate-500" id="emailDetailDate">Keine E-Mail ausgewählt</span>
+              <button type="button" onclick="pushSelectedEmailToPrio()" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Ins 1. Prioritäten-Radar
+              </button>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900" id="emailDetailSubject">Wähle links eine E-Mail aus oder klicke auf „Neue E-Mail“</h3>
+            <div class="text-xs text-slate-600" id="emailDetailFrom"></div>
+          </div>
+
+          <div id="emailDetailBody" class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 whitespace-pre-wrap max-h-48 overflow-y-auto custom-scrollbar leading-relaxed">Hier erscheint der Inhalt der ausgewählten E-Mail.</div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>Antwort / E-Mail senden</span>
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="generateEmailSmartReply('ZUSAGE')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-[11px] font-semibold text-slate-700 cursor-pointer">Termin / Zusage</button>
+                <button type="button" onclick="generateEmailSmartReply('ANGEBOT')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-[11px] font-semibold text-slate-700 cursor-pointer">Angebot folgt</button>
+                <button type="button" onclick="generateEmailSmartReply('RUECKRUF')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-[11px] font-semibold text-slate-700 cursor-pointer">Rückruf anbieten</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="email" id="emailComposeTo" placeholder="An (E-Mail-Adresse)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+              <input type="text" id="emailComposeSubject" placeholder="Betreff" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+            </div>
+
+            <textarea id="emailComposeBody" rows="5" placeholder="Deine Antwort schreiben oder oben einen Schnell-Entwurf wählen..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="openMailtoFallback()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>In Standard-Mailprogramm öffnen</span>
+              </button>
+              <button type="button" onclick="sendEmailViaGmailApi()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Direkt über Gmail senden</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const HUB_STORAGE_KEY = 'buero5_master_cockpit_state_v2';
+    const GWS_CLIENT_ID_KEY = 'buero5_google_client_id';
+    const GWS_SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly';
+
+    const DEFAULT_MANDANT = {
+      company: '',
+      owner: '',
+      street: '',
+      zipCity: '',
+      phone: '',
+      email: '',
+      bankName: '',
+      iban: '',
+      bic: '',
+      taxId: '',
+      datevBerater: '',
+      datevMandant: '',
+      hebesatz: 350,
+      kirchensteuer: false
+    };
+
+    let state = {
+      activeTab: 'prio',
+      mandant: { ...DEFAULT_MANDANT },
+      prioTasks: [],
+      mailItems: [],
+      datevBookings: [],
+      dnArticles: [],
+      emails: []
+    };
+
+    let currentReplyMailItem = null;
+    let selectedEmailId = null;
+    let prioFilter = 'ALL';
+    let googleAccessToken = null;
+    let googleTokenClient = null;
+
+    const SKR03_NAMES = {
+      '1200': 'Bank (Geschäftskonto)',
+      '1800': 'Privatentnahmen',
+      '1890': 'Privateinlagen',
+      '3400': 'Wareneingang / Material (19 %)',
+      '4520': 'Kfz-Versicherungen',
+      '4530': 'Laufende Kfz-Betriebskosten (Tanken)',
+      '4570': 'Mietleasing Kfz / Transporter',
+      '4910': 'Porto / Leasing / Finanzierung',
+      '4920': 'Telefon / Internet / Cloud',
+      '4964': 'Aufwendungen für EDV / Software (CAD)',
+      '4970': 'Nebenkosten des Geldverkehrs (Gebühren)',
+      '4980': 'Betriebsbedarf / Kleinmaterial',
+      '8000': 'Erlöse (offen / Ausgangsrechnung)',
+      '8400': 'Erlöse 19 % USt'
+    };
+
+    const NO_VAT_ACCOUNTS = new Set(['1800', '1890', '4520', '4970']);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const originEl = document.getElementById('gwsOriginHint');
+      if (originEl && window.location?.origin && window.location.origin !== 'null') {
+        originEl.textContent = window.location.origin;
+      }
+      try {
+        const raw = localStorage.getItem(HUB_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, mandant: { ...DEFAULT_MANDANT, ...(parsed.mandant || {}) } };
+        }
+        const savedCid = localStorage.getItem(GWS_CLIENT_ID_KEY) || '';
+        const cidInput = document.getElementById('gwsClientIdInput');
+        if (cidInput && savedCid) cidInput.value = savedCid;
+      } catch (e) {}
+      applyMandantToUi();
+      renderPrioModule();
+      renderMailModule();
+      renderDatevModule();
+      renderDatanormModule();
+      renderEmailModule();
+      switchAppModule(state.activeTab || 'prio');
+    });
+
+    function saveHubState() {
+      try { localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function switchAppModule(tabName) {
+      state.activeTab = tabName;
+      ['prio', 'mail', 'datev', 'datanorm', 'email'].forEach(key => {
+        document.getElementById(`module-${key}`)?.classList.toggle('hidden', key !== tabName);
+        const nav = document.getElementById(`nav-${key}`);
+        if (nav) {
+          nav.classList.toggle('app-tab-active', key === tabName);
+          nav.classList.toggle('text-slate-300', key !== tabName);
+        }
+      });
+      saveHubState();
+    }
+
+    // =========================================================================
+    // LOKALE BROWSER-DATEN BEREINIGEN / RESET
+    // =========================================================================
+    function openResetDataModal() {
+      document.getElementById('resetDataModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeResetDataModal() {
+      document.getElementById('resetDataModal').classList.add('hidden');
+    }
+
+    function clearSpecificModuleData(mode) {
+      if (mode === 'DATEV') {
+        if (!confirm(`Möchtest du wirklich alle ${state.datevBookings.length} Buchungssätze aus diesem Browser löschen?`)) return;
+        state.datevBookings = [];
+        saveHubState();
+        renderDatevModule();
+        closeResetDataModal();
+        showToast('Buchungsstapel wurde geleert!');
+      } else if (mode === 'MOVEMENTS') {
+        if (!confirm('Alle Bewegungsdaten (Radar, Post, Buchungsstapel, Artikel & Mails) in diesem Browser löschen?')) return;
+        state.prioTasks = [];
+        state.mailItems = [];
+        state.datevBookings = [];
+        state.dnArticles = [];
+        state.emails = [];
+        saveHubState();
+        renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
+        closeResetDataModal();
+        showToast('Alle Bewegungsdaten wurden gelöscht!');
+      } else if (mode === 'ALL') {
+        if (!confirm('KOMPLETT-RESET: Wirklich den gesamten lokalen Browser-Speicher dieser App restlos löschen?')) return;
+        try {
+          localStorage.removeItem(HUB_STORAGE_KEY);
+          localStorage.removeItem('buero5_master_cockpit_state_v1');
+          localStorage.removeItem(GWS_CLIENT_ID_KEY);
+        } catch (e) {}
+        state = {
+          activeTab: 'prio',
+          mandant: { ...DEFAULT_MANDANT },
+          prioTasks: [],
+          mailItems: [],
+          datevBookings: [],
+          dnArticles: [],
+          emails: []
+        };
+        applyMandantToUi();
+        renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
+        closeResetDataModal();
+        showToast('Browser-Speicher komplett zurückgesetzt!');
+      }
+    }
+
+    // =========================================================================
+    // MANDANTEN- & BANKVERBINDUNGS-VERWALTUNG
+    // =========================================================================
+    function getMandant() {
+      return { ...DEFAULT_MANDANT, ...(state.mandant || {}) };
+    }
+
+    function buildMandantSignature() {
+      const md = getMandant();
+      const lines = [
+        md.owner || '',
+        md.company || '',
+        md.street || '',
+        md.zipCity || '',
+        md.phone ? `Tel.: ${md.phone}` : '',
+        md.email ? `E-Mail: ${md.email}` : ''
+      ].filter(Boolean);
+      return lines.length ? lines.join('\n') : '[Dein Name / Dein Betrieb]';
+    }
+
+    function applyMandantToUi() {
+      const md = getMandant();
+      const badgeEl = document.getElementById('headerMandantBadge');
+      if (badgeEl) badgeEl.textContent = md.company || 'Mandant einrichten';
+
+      const hebeEl = document.getElementById('taxHebesatz');
+      if (hebeEl && md.hebesatz) hebeEl.value = md.hebesatz;
+      const kircheEl = document.getElementById('taxKirchensteuer');
+      if (kircheEl) kircheEl.checked = Boolean(md.kirchensteuer);
+
+      const ibanHint = document.getElementById('mailMandantIbanHint');
+      if (ibanHint) {
+        const cleanIban = (md.iban || '').replace(/\s+/g, '');
+        ibanHint.textContent = cleanIban
+          ? `(Auftraggeber-IBAN aktiv: ${cleanIban.slice(0, 6)}…${cleanIban.slice(-4)})`
+          : '(Eigene IBAN für SEPA-XML hinterlegen)';
+      }
+    }
+
+    function openMandantModal() {
+      const md = getMandant();
+      document.getElementById('mdCompany').value = md.company || '';
+      document.getElementById('mdOwner').value = md.owner || '';
+      document.getElementById('mdStreet').value = md.street || '';
+      document.getElementById('mdZipCity').value = md.zipCity || '';
+      document.getElementById('mdPhone').value = md.phone || '';
+      document.getElementById('mdEmail').value = md.email || '';
+      document.getElementById('mdBankName').value = md.bankName || '';
+      document.getElementById('mdIban').value = md.iban || '';
+      document.getElementById('mdBic').value = md.bic || '';
+      document.getElementById('mdTaxId').value = md.taxId || '';
+      document.getElementById('mdDatevBerater').value = md.datevBerater || '';
+      document.getElementById('mdDatevMandant').value = md.datevMandant || '';
+      document.getElementById('mdHebesatz').value = md.hebesatz || 350;
+      document.getElementById('mandantModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeMandantModal() {
+      document.getElementById('mandantModal').classList.add('hidden');
+    }
+
+    function clearMandantFields() {
+      ['mdCompany', 'mdOwner', 'mdStreet', 'mdZipCity', 'mdPhone', 'mdEmail', 'mdBankName', 'mdIban', 'mdBic', 'mdTaxId', 'mdDatevBerater', 'mdDatevMandant'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('mdHebesatz').value = 350;
+      document.getElementById('mdCompany').focus();
+    }
+
+    function saveMandantForm(e) {
+      e.preventDefault();
+      state.mandant = {
+        ...getMandant(),
+        company: document.getElementById('mdCompany').value.trim(),
+        owner: document.getElementById('mdOwner').value.trim(),
+        street: document.getElementById('mdStreet').value.trim(),
+        zipCity: document.getElementById('mdZipCity').value.trim(),
+        phone: document.getElementById('mdPhone').value.trim(),
+        email: document.getElementById('mdEmail').value.trim(),
+        bankName: document.getElementById('mdBankName').value.trim(),
+        iban: document.getElementById('mdIban').value.trim().replace(/\s+/g, '').toUpperCase(),
+        bic: document.getElementById('mdBic').value.trim().replace(/\s+/g, '').toUpperCase(),
+        taxId: document.getElementById('mdTaxId').value.trim(),
+        datevBerater: document.getElementById('mdDatevBerater').value.trim(),
+        datevMandant: document.getElementById('mdDatevMandant').value.trim(),
+        hebesatz: parseFloat(document.getElementById('mdHebesatz').value) || 350
+      };
+      saveHubState();
+      applyMandantToUi();
+      renderDatevModule();
+      closeMandantModal();
+      showToast('Mandanten-Daten lokal gespeichert!');
+    }
+
+    function syncTaxSettingsToMandant() {
+      state.mandant = {
+        ...getMandant(),
+        hebesatz: parseFloat(document.getElementById('taxHebesatz')?.value) || 350,
+        kirchensteuer: Boolean(document.getElementById('taxKirchensteuer')?.checked)
+      };
+      saveHubState();
+      renderDatevModule();
+    }
+
+    // =========================================================================
+    // GOOGLE WORKSPACE HUB (OAUTH2, GMAIL, GOOGLE KALENDER & GOOGLE DRIVE)
+    // =========================================================================
+    function openGoogleWorkspaceModal() {
+      document.getElementById('googleWorkspaceModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeGoogleWorkspaceModal() {
+      document.getElementById('googleWorkspaceModal').classList.add('hidden');
+    }
+
+    function updateWorkspaceBadge(connected) {
+      const dot = document.getElementById('workspaceDot');
+      const txt = document.getElementById('workspaceStatusText');
+      const statusModal = document.getElementById('gwsSyncStatusText');
+      if (connected) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (txt) txt.textContent = 'Google Verbunden';
+        if (statusModal) statusModal.textContent = 'Status: Verbunden mit Google Workspace (Gmail, Drive & Kalender bereit).';
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (txt) txt.textContent = 'Lokal aktiv';
+        if (statusModal) statusModal.textContent = 'Status: Lokal aktiv (nicht mit Google verbunden).';
+      }
+    }
+
+    function connectGoogleWorkspace() {
+      const clientId = (document.getElementById('gwsClientIdInput')?.value || '').trim();
+      if (!clientId) {
+        showToast('Bitte zuerst deine Google OAuth Client-ID eintragen.');
+        return;
+      }
+      localStorage.setItem(GWS_CLIENT_ID_KEY, clientId);
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Login-Skript lädt noch – bitte in 2 Sekunden erneut klicken.');
+        return;
+      }
+
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: GWS_SCOPES,
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            googleAccessToken = tokenResponse.access_token;
+            updateWorkspaceBadge(true);
+            showToast('Erfolgreich mit Google Workspace verbunden!');
+            await syncGmailAndCalendar();
+          }
+        }
+      });
+      googleTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function disconnectGoogleWorkspace() {
+      if (googleAccessToken && window.google?.accounts?.oauth2) {
+        google.accounts.oauth2.revoke(googleAccessToken, () => {});
+      }
+      googleAccessToken = null;
+      updateWorkspaceBadge(false);
+      showToast('Google-Verbindung getrennt.');
+    }
+
+    async function syncGmailAndCalendar() {
+      if (!googleAccessToken) {
+        syncEmailsToPrio();
+        openGoogleWorkspaceModal();
+        return;
+      }
+      await fetchGmailInbox();
+      await fetchGoogleCalendarToPrio();
+    }
+
+    async function fetchGoogleCalendarToPrio() {
+      if (!googleAccessToken) { openGoogleWorkspaceModal(); return; }
+      try {
+        const nowIso = new Date().toISOString();
+        const futureIso = new Date(Date.now() + 14 * 86400000).toISOString();
+        const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(nowIso)}&timeMax=${encodeURIComponent(futureIso)}&singleEvents=true&orderBy=startTime&maxResults=20`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!res.ok) throw new Error('Kalender API Fehler');
+        const data = await res.json();
+        let added = 0;
+        (data.items || []).forEach(ev => {
+          const title = ev.summary || 'Kalendertermin';
+          const due = (ev.start?.dateTime || ev.start?.date || nowIso).slice(0, 10);
+          if (!state.prioTasks.some(t => t.extId === ev.id)) {
+            state.prioTasks.unshift({
+              id: crypto.randomUUID(),
+              extId: ev.id,
+              title: `Termin: ${title}`,
+              reason: ev.location ? `Ort: ${ev.location}` : 'Google Kalender',
+              category: 'CALENDAR',
+              level: 'HIGH',
+              score: 80,
+              amount: 0,
+              due,
+              source: 'Google Kalender',
+              done: false
+            });
+            added++;
+          }
+        });
+        saveHubState();
+        renderPrioModule();
+        showToast(`${added} Google-Kalendertermine ins Radar geladen!`);
+      } catch (e) {
+        showToast('Kalender-Abruf fehlgeschlagen – bitte Google-Verbindung prüfen.');
+      }
+    }
+
+    async function saveBackupToGoogleDrive() {
+      if (!googleAccessToken) { openGoogleWorkspaceModal(); return; }
+      try {
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("name='buero5_cockpit_backup.json' and trashed=false")}&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const searchData = await searchRes.json();
+        const existingId = searchData.files?.[0]?.id;
+
+        const metadata = { name: 'buero5_cockpit_backup.json', mimeType: 'application/json' };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+
+        const url = existingId
+          ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const res = await fetch(url, {
+          method: existingId ? 'PATCH' : 'POST',
+          headers: { Authorization: `Bearer ${googleAccessToken}` },
+          body: form
+        });
+        if (!res.ok) throw new Error('Drive Upload Fehler');
+        showToast('Cockpit-Backup erfolgreich auf Google Drive gespeichert!');
+      } catch (e) {
+        showToast('Google Drive Speichern fehlgeschlagen.');
+      }
+    }
+
+    async function loadBackupFromGoogleDrive() {
+      if (!googleAccessToken) { openGoogleWorkspaceModal(); return; }
+      try {
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("name='buero5_cockpit_backup.json' and trashed=false")}&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const searchData = await searchRes.json();
+        const fileId = searchData.files?.[0]?.id;
+        if (!fileId) { showToast('Kein buero5_cockpit_backup.json auf deinem Drive gefunden.'); return; }
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const loaded = await fileRes.json();
+        state = { ...state, ...loaded, mandant: { ...DEFAULT_MANDANT, ...(loaded.mandant || {}) } };
+        saveHubState();
+        applyMandantToUi();
+        renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
+        showToast('Backup erfolgreich von Google Drive geladen!');
+      } catch (e) {
+        showToast('Google Drive Laden fehlgeschlagen.');
+      }
+    }
+
+    // =========================================================================
+    // MODUL 5: MAIL-CLIENT
+    // =========================================================================
+    function decodeBase64UrlUtf8(b64url) {
+      try {
+        const b64 = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (e) { return ''; }
+    }
+
+    function extractGmailPlainText(payload) {
+      if (!payload) return '';
+      if (payload.mimeType === 'text/plain' && payload.body?.data) {
+        return decodeBase64UrlUtf8(payload.body.data);
+      }
+      if (Array.isArray(payload.parts)) {
+        for (const p of payload.parts) {
+          const t = extractGmailPlainText(p);
+          if (t) return t;
+        }
+      }
+      return payload.body?.data ? decodeBase64UrlUtf8(payload.body.data).replace(/<[^>]+>/g, ' ') : '';
+    }
+
+    async function fetchGmailInbox() {
+      if (!googleAccessToken) {
+        openGoogleWorkspaceModal();
+        showToast('Bitte zuerst mit deinem Google-Konto verbinden.');
+        return;
+      }
+      try {
+        const listRes = await fetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=15&q=in:inbox', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!listRes.ok) throw new Error('Gmail Fehler');
+        const listData = await listRes.json();
+        const msgs = listData.messages || [];
+        const fetched = [];
+        for (const m of msgs) {
+          const dRes = await fetch(`https://www.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`, {
+            headers: { Authorization: `Bearer ${googleAccessToken}` }
+          });
+          if (!dRes.ok) continue;
+          const d = await dRes.json();
+          const headers = d.payload?.headers || [];
+          const getH = (name) => headers.find(h => h.name.toLowerCase() === name.toLowerCase())?.value || '';
+          const bodyText = extractGmailPlainText(d.payload) || d.snippet || '';
+          fetched.push({
+            id: d.id,
+            from: getH('From'),
+            subject: getH('Subject') || '(Kein Betreff)',
+            date: getH('Date').slice(0, 22),
+            snippet: d.snippet || '',
+            body: bodyText.trim()
+          });
+        }
+        state.emails = fetched;
+        if (fetched.length && !selectedEmailId) selectedEmailId = fetched[0].id;
+        saveHubState();
+        renderEmailModule();
+        showToast(`${fetched.length} aktuelle E-Mails aus Gmail geladen!`);
+      } catch (e) {
+        showToast('Gmail-Abruf fehlgeschlagen – bitte Token/Client-ID prüfen.');
+      }
+    }
+
+    async function handleEmlFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        const raw = await f.text();
+        const subj = (raw.match(/^Subject:\s*(.+)$/im) || [])[1] || f.name;
+        const from = (raw.match(/^From:\s*(.+)$/im) || [])[1] || 'Unbekannt';
+        const date = (raw.match(/^Date:\s*(.+)$/im) || [])[1] || new Date().toLocaleDateString('de-DE');
+        const splitIdx = raw.search(/\r?\n\r?\n/);
+        const body = splitIdx > 0 ? raw.slice(splitIdx).trim().slice(0, 3000) : raw.slice(0, 2000);
+        const id = crypto.randomUUID();
+        state.emails.unshift({ id, from: from.trim(), subject: subj.trim(), date: date.slice(0, 22), snippet: body.slice(0, 120), body });
+        selectedEmailId = id;
+      }
+      event.target.value = '';
+      saveHubState();
+      renderEmailModule();
+      showToast(`${files.length} .eml E-Mail(s) geladen!`);
+    }
+
+    function renderEmailModule() {
+      const listEl = document.getElementById('emailListContainer');
+      const emptyEl = document.getElementById('emailEmptyState');
+      const badge = document.getElementById('badge-email');
+      const cntLbl = document.getElementById('emailCountLabel');
+      if (badge) badge.textContent = state.emails.length;
+      if (cntLbl) cntLbl.textContent = state.emails.length;
+      if (!listEl || !emptyEl) return;
+
+      if (!state.emails.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      if (!selectedEmailId || !state.emails.some(e => e.id === selectedEmailId)) {
+        selectedEmailId = state.emails[0].id;
+      }
+
+      listEl.innerHTML = state.emails.map(em => {
+        const active = em.id === selectedEmailId;
+        return `<div onclick="selectEmailItem('${em.id}')" class="p-3.5 cursor-pointer transition ${active ? 'bg-sky-50 border-l-4 border-sky-600' : 'hover:bg-slate-50'}">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span class="font-semibold text-slate-700 truncate">${escapeHtml(em.from)}</span>
+            <span class="font-mono shrink-0">${escapeHtml((em.date || '').slice(0, 16))}</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(em.subject)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(em.snippet || '')}</div>
+        </div>`;
+      }).join('');
+
+      const cur = state.emails.find(e => e.id === selectedEmailId);
+      if (cur) {
+        document.getElementById('emailDetailDate').textContent = cur.date || '';
+        document.getElementById('emailDetailSubject').textContent = cur.subject || '';
+        document.getElementById('emailDetailFrom').textContent = `Von: ${cur.from || ''}`;
+        document.getElementById('emailDetailBody').textContent = cur.body || cur.snippet || '';
+        const emailMatch = (cur.from || '').match(/<([^>]+)>/) || (cur.from || '').match(/([^\s]+@[^\s]+)/);
+        document.getElementById('emailComposeTo').value = emailMatch ? emailMatch[1] : (cur.from || '');
+        document.getElementById('emailComposeSubject').value = cur.subject?.startsWith('Re:') ? cur.subject : `Re: ${cur.subject || ''}`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectEmailItem(id) {
+      selectedEmailId = id;
+      renderEmailModule();
+    }
+
+    function composeNewEmail() {
+      document.getElementById('emailDetailSubject').textContent = 'Neue E-Mail verfassen';
+      document.getElementById('emailDetailFrom').textContent = 'Entwurf';
+      document.getElementById('emailDetailBody').textContent = 'Trage unten Empfänger, Betreff und Nachricht ein.';
+      document.getElementById('emailComposeTo').value = '';
+      document.getElementById('emailComposeSubject').value = '';
+      document.getElementById('emailComposeBody').value = `\n\nMit freundlichen Grüßen\n${buildMandantSignature()}`;
+      document.getElementById('emailComposeTo').focus();
+    }
+
+    function generateEmailSmartReply(mode) {
+      const cur = state.emails.find(e => e.id === selectedEmailId);
+      const subj = cur?.subject || 'Ihre Anfrage';
+      const sig = buildMandantSignature();
+      let text = '';
+      if (mode === 'ZUSAGE') {
+        text = `Guten Tag,\n\nvielen Dank für Ihre Nachricht zu „${subj}“.\n\nIch habe das intern eingeplant und melde mich zeitnah mit den nächsten Details bzw. der Terminbestätigung bei Ihnen.\n\nMit freundlichen Grüßen\n${sig}`;
+      } else if (mode === 'ANGEBOT') {
+        text = `Guten Tag,\n\nvielen Dank für Ihre Anfrage zu „${subj}“.\n\nWir arbeiten Ihr Angebot aktuell aus und senden Ihnen die Unterlagen kurzfristig per E-Mail zu.\n\nMit freundlichen Grüßen\n${sig}`;
+      } else {
+        text = `Guten Tag,\n\nvielen Dank für Ihre E-Mail zu „${subj}“.\n\nKönnen wir dazu kurz telefonieren? Geben Sie mir gerne Bescheid, wann es Ihnen heute oder morgen am besten passt.\n\nMit freundlichen Grüßen\n${sig}`;
+      }
+      document.getElementById('emailComposeBody').value = text;
+    }
+
+    async function sendEmailViaGmailApi() {
+      const to = document.getElementById('emailComposeTo').value.trim();
+      const subject = document.getElementById('emailComposeSubject').value.trim();
+      const body = document.getElementById('emailComposeBody').value.trim();
+      if (!to || !body) { showToast('Bitte Empfänger und Nachricht ausfüllen.'); return; }
+      if (!googleAccessToken) {
+        openGoogleWorkspaceModal();
+        showToast('Bitte zuerst mit Google verbinden (oder links „Standard-Mailprogramm“ nutzen).');
+        return;
+      }
+      try {
+        const mime = [
+          `To: ${to}`,
+          `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
+          'Content-Type: text/plain; charset="UTF-8"',
+          '',
+          body
+        ].join('\r\n');
+        const raw = btoa(unescape(encodeURIComponent(mime))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const res = await fetch('https://www.googleapis.com/gmail/v1/users/me/messages/send', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ raw })
+        });
+        if (!res.ok) throw new Error('Senden fehlgeschlagen');
+        document.getElementById('emailComposeBody').value = '';
+        showToast('E-Mail direkt über Gmail gesendet!');
+      } catch (e) {
+        showToast('Gmail-Versand fehlgeschlagen – bitte Berechtigung prüfen.');
+      }
+    }
+
+    function openMailtoFallback() {
+      const to = document.getElementById('emailComposeTo').value.trim();
+      const subject = encodeURIComponent(document.getElementById('emailComposeSubject').value.trim());
+      const body = encodeURIComponent(document.getElementById('emailComposeBody').value.trim());
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    function pushSelectedEmailToPrio() {
+      const cur = state.emails.find(e => e.id === selectedEmailId);
+      if (!cur) return;
+      state.prioTasks.unshift({
+        id: crypto.randomUUID(),
+        title: `Mail klären: ${cur.subject}`,
+        reason: `Von: ${cur.from}`,
+        category: 'CALENDAR',
+        level: 'HIGH',
+        score: 85,
+        amount: 0,
+        due: new Date().toISOString().slice(0, 10),
+        source: 'Gmail (Modul 5)',
+        done: false
+      });
+      saveHubState();
+      renderPrioModule();
+      showToast('E-Mail ins 1. Prioritäten-Radar übernommen!');
+    }
+
+    // --- MODUL 1: PRIORITÄTEN & RADAR ---
+    function setPrioFilter(f) {
+      prioFilter = f;
+      ['ALL', 'TOP', 'PAYMENT', 'PROJECT'].forEach(key => {
+        const btn = document.getElementById(`pfilt-${key}`);
+        if (!btn) return;
+        btn.className = key === f
+          ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+      renderPrioModule();
+    }
+
+    function renderPrioModule() {
+      const container = document.getElementById('prioListContainer');
+      const emptyEl = document.getElementById('prioEmptyState');
+      const badge = document.getElementById('badge-prio');
+      const openTasks = state.prioTasks.filter(t => !t.done);
+      const payTasks = openTasks.filter(t => t.category === 'PAYMENT' || t.level === 'CRITICAL');
+      const calTasks = openTasks.filter(t => t.category === 'CALENDAR');
+      const projTasks = openTasks.filter(t => t.category === 'PROJECT');
+
+      const totalValue = projTasks.reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+      const totalDue = payTasks.reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+
+      if (badge) badge.textContent = openTasks.length;
+      document.getElementById('prioKpiValue').textContent = formatEuro(totalValue);
+      document.getElementById('prioKpiDue').textContent = formatEuro(totalDue);
+      document.getElementById('prioCountPay').textContent = `${payTasks.length} Einträge`;
+      document.getElementById('prioCountCal').textContent = `${calTasks.length} Termine`;
+      document.getElementById('prioCountProj').textContent = `${projTasks.length} Projekte`;
+
+      const sorted = [...state.prioTasks].sort((a, b) => (a.done - b.done) || ((b.score || 50) - (a.score || 50)));
+      const top = sorted.find(t => !t.done);
+      document.getElementById('prioTopTitle').textContent = top
+        ? `#1 Hebel (Score ${top.score || 80}/100): ${top.title}`
+        : 'Alles erledigt – kein offener Brandherd!';
+      document.getElementById('prioTopReason').textContent = top
+        ? (top.reason || `Quelle: ${top.source || 'Radar'} ${top.due ? '| Fällig: ' + formatDateDe(top.due) : ''}`)
+        : 'Füge neue Rechnungen, Kalender-Termine (.ics) oder Projekte hinzu.';
+
+      const filtered = sorted.filter(t => {
+        if (prioFilter === 'TOP') return (t.score || 50) >= 75;
+        if (prioFilter === 'PAYMENT') return t.category === 'PAYMENT' || t.level === 'CRITICAL';
+        if (prioFilter === 'PROJECT') return t.category === 'PROJECT' || t.category === 'CALENDAR';
+        return true;
+      });
+
+      if (!container || !emptyEl) return;
+      if (!filtered.length) { container.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      container.innerHTML = filtered.map(t => {
+        const sc = t.score || (t.level === 'CRITICAL' ? 100 : t.level === 'HIGH' ? 80 : 50);
+        const amt = Number(t.amount || 0);
+        const isPay = t.category === 'PAYMENT' || t.level === 'CRITICAL';
+        const badgeCls = sc >= 90 ? 'bg-rose-100 text-rose-700' : sc >= 75 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
+        return `<div class="py-3 flex flex-wrap items-center justify-between gap-3 ${t.done ? 'opacity-50' : ''}">
+          <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-[220px]">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePrioTask('${t.id}')" class="mt-0.5 rounded border-slate-300 text-indigo-600 w-4 h-4" />
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">Score ${sc}</span>
+                ${t.due ? `<span class="text-[11px] text-slate-500 font-semibold">Fällig: ${formatDateDe(t.due)}</span>` : ''}
+                <span class="text-[10px] text-slate-400">${escapeHtml(t.source || '')}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 ${t.done ? 'line-through' : ''}">${escapeHtml(t.title)}</div>
+              ${t.reason ? `<div class="text-[11px] text-slate-500">${escapeHtml(t.reason)}</div>` : ''}
+            </div>
+          </label>
+          <div class="flex items-center gap-2">
+            ${amt > 0 ? `<span class="font-mono text-xs font-bold ${isPay ? 'text-rose-700' : 'text-emerald-700'}">${isPay ? '-' : '+'}${formatEuro(amt)}</span>` : ''}
+            <button type="button" onclick="removePrioTask('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function quickAddPrioType(category) {
+      const label = category === 'PAYMENT' ? 'Zahlung / Mahnung' : category === 'CALENDAR' ? 'Termin / Frist' : 'Projekt / Angebot';
+      const title = prompt(`${label} – Titel:`);
+      if (!title) return;
+      const amtStr = category === 'CALENDAR' ? '0' : (prompt('Betrag in € (optional):', '0') || '0');
+      const amt = parseFloat(amtStr.replace(',', '.')) || 0;
+      const score = category === 'PAYMENT' ? 95 : category === 'PROJECT' ? 85 : 70;
+      state.prioTasks.unshift({
+        id: crypto.randomUUID(),
+        title: title.trim(),
+        category,
+        level: category === 'PAYMENT' ? 'CRITICAL' : 'HIGH',
+        score,
+        amount: amt,
+        due: new Date().toISOString().slice(0, 10),
+        source: 'Manuell',
+        done: false
+      });
+      saveHubState(); renderPrioModule(); showToast(`${label} hinzugefügt!`);
+    }
+
+    function addQuickPrioFromNote() {
+      const inp = document.getElementById('prioQuickInput');
+      const raw = (inp?.value || '').trim();
+      if (!raw) return;
+      const priceMatch = raw.match(/(\d+[.,]\d{2}|\d{3,})\s*€?/);
+      const amt = priceMatch ? parseFloat(priceMatch[1].replace(',', '.')) : 0;
+      const isPay = /mahnung|zahlung|frist|überweis|rechnung/i.test(raw);
+      state.prioTasks.unshift({
+        id: crypto.randomUUID(),
+        title: raw.slice(0, 80),
+        reason: raw,
+        category: isPay ? 'PAYMENT' : 'PROJECT',
+        level: isPay ? 'CRITICAL' : 'HIGH',
+        score: isPay ? 95 : 80,
+        amount: amt,
+        due: new Date().toISOString().slice(0, 10),
+        source: 'Protokoll / KI',
+        done: false
+      });
+      inp.value = '';
+      saveHubState(); renderPrioModule(); showToast('Ins Prioritäten-Radar aufgenommen!');
+    }
+
+    async function handlePrioFileUpload(event, category) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith('.ics')) {
+          const text = await f.text();
+          const summary = (text.match(/SUMMARY:(.+)/) || [])[1] || f.name;
+          const dtRaw = (text.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/) || []);
+          const due = dtRaw.length === 4 ? `${dtRaw[1]}-${dtRaw[2]}-${dtRaw[3]}` : new Date().toISOString().slice(0, 10);
+          state.prioTasks.unshift({ id: crypto.randomUUID(), title: summary.trim(), category: 'CALENDAR', level: 'HIGH', score: 80, amount: 0, due, source: 'Kalender (.ics)', done: false });
+        } else if (lower.endsWith('.eml')) {
+          const text = await f.text();
+          const subj = (text.match(/^Subject:\s*(.+)$/im) || [])[1] || f.name;
+          state.prioTasks.unshift({ id: crypto.randomUUID(), title: `Mail: ${subj.trim()}`, category: 'CALENDAR', level: 'HIGH', score: 75, amount: 0, due: new Date().toISOString().slice(0, 10), source: 'E-Mail (.eml)', done: false });
+        } else {
+          state.prioTasks.unshift({
+            id: crypto.randomUUID(),
+            title: f.name.replace(/\.[^.]+$/, ''),
+            category,
+            level: category === 'PAYMENT' ? 'CRITICAL' : 'HIGH',
+            score: category === 'PAYMENT' ? 90 : 80,
+            amount: 0,
+            due: new Date().toISOString().slice(0, 10),
+            source: 'Datei-Import',
+            done: false
+          });
+        }
+      }
+      event.target.value = '';
+      saveHubState(); renderPrioModule(); showToast(`${files.length} Datei(en) ins Radar geladen!`);
+    }
+
+    function syncEmailsToPrio() {
+      const openMail = state.mailItems.filter(m => !m.done);
+      let added = 0;
+      openMail.forEach(m => {
+        if (!state.prioTasks.some(t => t.title.includes(m.title))) {
+          state.prioTasks.unshift({ id: crypto.randomUUID(), title: m.title, category: 'PAYMENT', level: 'CRITICAL', score: 100, amount: Number(m.amount || 0), due: m.due || '', source: 'Posteingang (Modul 2)', done: false });
+          added++;
+        }
+      });
+      saveHubState(); renderPrioModule();
+      if (added > 0) showToast(`${added} Post-Einträge ins Radar synchronisiert!`);
+    }
+
+    function togglePrioTask(id) { const t = state.prioTasks.find(x => x.id === id); if (t) t.done = !t.done; saveHubState(); renderPrioModule(); }
+    function removePrioTask(id) { state.prioTasks = state.prioTasks.filter(x => x.id !== id); saveHubState(); renderPrioModule(); }
+
+    // --- MODUL 2: POSTEINGANG -> PRIO + ZAHLUNGSLISTE, SEPA-XML & ANTWORT-GENERATOR ---
+    function renderMailModule() {
+      const container = document.getElementById('mailListContainer');
+      const emptyEl = document.getElementById('mailEmptyState');
+      const badge = document.getElementById('badge-mail');
+      const sepaCountEl = document.getElementById('sepaCount');
+      const sumEl = document.getElementById('mailOpenSum');
+      const payable = state.mailItems.filter(m => !m.done && Number(m.amount || 0) > 0);
+      const totalOpen = payable.reduce((s, m) => s + Number(m.amount || 0), 0);
+      if (badge) badge.textContent = state.mailItems.filter(m => !m.done).length;
+      if (sepaCountEl) sepaCountEl.textContent = payable.length;
+      if (sumEl) sumEl.textContent = `Offene Forderungen: ${formatEuro(totalOpen)}`;
+      applyMandantToUi();
+      if (!container || !emptyEl) return;
+      if (!state.mailItems.length) { container.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      container.innerHTML = state.mailItems.map(m => {
+        const amt = Number(m.amount || 0);
+        return `<div class="py-3 flex flex-wrap items-center justify-between gap-3 ${m.done ? 'opacity-50' : ''}">
+          <div class="min-w-[200px] flex-1">
+            <div class="text-xs font-bold text-slate-900 ${m.done ? 'line-through' : ''}">${escapeHtml(m.title)}</div>
+            <div class="text-[11px] text-slate-500">
+              ${m.due ? `Frist: <strong>${escapeHtml(formatDateDe(m.due))}</strong> &bull; ` : ''}
+              ${m.iban ? `<span class="font-mono">IBAN: ${escapeHtml(m.iban)}</span> &bull; ` : ''}
+              ${escapeHtml(m.source || 'Upload')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${amt > 0 ? `<span class="font-mono text-xs font-bold text-rose-700">${formatEuro(amt)}</span>` : ''}
+            <button type="button" onclick="openMailReplyModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+              <i data-lucide="message-square-reply" class="w-3.5 h-3.5 text-amber-400"></i> Antwort / Vorschlag
+            </button>
+            <button type="button" onclick="toggleMailDone('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">
+              ${m.done ? 'Wieder öffnen' : 'Erledigt'}
+            </button>
+            <button type="button" onclick="pushMailItemToPrio('${m.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Ins Prio-Radar
+            </button>
+            <button type="button" onclick="removeMailItem('${m.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer" title="Löschen">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openMailReplyModal(id) {
+      const m = state.mailItems.find(x => x.id === id);
+      if (!m) return;
+      currentReplyMailItem = m;
+      const lower = (m.title || '').toLowerCase();
+      let advice = 'Schreiben zeitnah prüfen, Beleg im Monatsordner ablegen und bei Bedarf per E-Mail oder Überweisung klären.';
+      let defaultTone = 'RUECKFRAGE';
+      if (lower.includes('mahnung') || lower.includes('inkasso') || lower.includes('vollstreck')) {
+        advice = 'Dringend! Sofort prüfen, ob der Betrag bereits bezahlt wurde. Falls offen: heute überweisen oder schriftlich um eine kurze Zahlungsfrist (z. B. 7–14 Tage) bitten.';
+        defaultTone = 'FRIST';
+      } else if (lower.includes('gemeinde') || lower.includes('finanzamt') || lower.includes('bescheid')) {
+        advice = 'Behördliche Fristen sind verbindlich! Bei Liquiditätsengpass vor Ablauf der Frist schriftlich Stundung oder Ratenzahlung beantragen.';
+        defaultTone = 'FRIST';
+      } else if (lower.includes('rechnung')) {
+        advice = 'Leistung/Betrag prüfen, bei Skontofrist zeitnah in die Zahlungsliste (SEPA-XML) aufnehmen.';
+        defaultTone = 'BESTAETIGUNG';
+      }
+      document.getElementById('mailReplyAdvice').textContent = advice;
+      switchMailReplyTone(defaultTone);
+      document.getElementById('mailReplyModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchMailReplyTone(tone) {
+      const m = currentReplyMailItem;
+      if (!m) return;
+      const betrag = Number(m.amount || 0) > 0 ? formatEuro(m.amount) : '[Betrag einsetzen]';
+      const frist = m.due ? formatDateDe(m.due) : '[Datum]';
+      const sig = buildMandantSignature();
+      let text = '';
+      if (tone === 'FRIST') {
+        text = `Betreff: Rückmeldung zu „${m.title}“ – Bitte um kurze Zahlungsfrist\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihr Schreiben „${m.title}“ über ${betrag} (Frist: ${frist}).\n\nIch habe den Vorgang erhalten und in meiner Buchhaltung zur sofortigen Bearbeitung vorgemerkt. Um den Betrag sauber ausgleichen zu können, bitte ich Sie freundlich um eine kurze Verlängerung der Zahlungsfrist um 10 Tage.\n\nMit freundlichen Grüßen\n${sig}`;
+      } else if (tone === 'BESTAETIGUNG') {
+        text = `Betreff: Zahlung zu „${m.title}“ veranlasst\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihr Schreiben „${m.title}“.\n\nDie Zahlung über ${betrag} wurde für die nächste Überweisung vorgemerkt.\n\nMit freundlichen Grüßen\n${sig}`;
+      } else {
+        text = `Betreff: Kurze Rückfrage zu „${m.title}“\n\nSehr geehrte Damen und Herren,\n\nich habe Ihr Schreiben „${m.title}“ (Betrag: ${betrag}, Frist: ${frist}) erhalten.\n\nZur abschließenden Prüfung bitte ich Sie um eine kurze Kopie der zugehörigen Einzelrechnung per E-Mail.\n\nMit freundlichen Grüßen\n${sig}`;
+      }
+      document.getElementById('mailReplyText').value = text;
+    }
+
+    function closeMailReplyModal() { document.getElementById('mailReplyModal').classList.add('hidden'); }
+    function copyMailReplyText() {
+      const text = document.getElementById('mailReplyText').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Antwort kopiert!'));
+      else { document.getElementById('mailReplyText').select(); document.execCommand('copy'); showToast('Antwort kopiert!'); }
+    }
+    function toggleMailDone(id) { const m = state.mailItems.find(x => x.id === id); if (m) m.done = !m.done; saveHubState(); renderMailModule(); }
+    function pushMailItemToPrio(id) {
+      const m = state.mailItems.find(x => x.id === id);
+      if (!m) return;
+      state.prioTasks.unshift({ id: crypto.randomUUID(), title: `Post prüfen: ${m.title}`, category: 'PAYMENT', level: 'CRITICAL', score: 100, amount: Number(m.amount || 0), due: m.due || '', source: 'Posteingang (Modul 2)', done: false });
+      saveHubState(); renderPrioModule(); showToast('Ins 1. Prioritäten-Radar übernommen!');
+    }
+    function pushAllMailToPrio() {
+      const open = state.mailItems.filter(m => !m.done);
+      if (!open.length) return;
+      open.forEach(m => state.prioTasks.unshift({ id: crypto.randomUUID(), title: `Post prüfen: ${m.title}`, category: 'PAYMENT', level: 'CRITICAL', score: 100, amount: Number(m.amount || 0), due: m.due || '', source: 'Posteingang (Modul 2)', done: false }));
+      saveHubState(); renderPrioModule(); switchAppModule('prio'); showToast(`${open.length} Briefe ins Radar verschoben!`);
+    }
+    function handleMailFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const today = new Date().toISOString().slice(0, 10);
+      window._mailFileBlobs = window._mailFileBlobs || {};
+      files.forEach(f => {
+        const id = crypto.randomUUID();
+        window._mailFileBlobs[id] = f;
+        state.mailItems.unshift({ id, title: f.name, fileName: f.name, iban: '', amount: 0, due: today, source: 'Scan / Foto', done: false });
+      });
+      event.target.value = ''; saveHubState(); renderMailModule(); showToast(`${files.length} Dokument(e) erfasst!`);
+    }
+    function getMonthFolderName(isoDate) {
+      const months = ['01_Januar', '02_Februar', '03_Maerz', '04_April', '05_Mai', '06_Juni', '07_Juli', '08_August', '09_September', '10_Oktober', '11_November', '12_Dezember'];
+      const parts = String(isoDate || '').split('-');
+      const idx = parts.length >= 2 ? parseInt(parts[1], 10) - 1 : new Date().getMonth();
+      return months[Math.max(0, Math.min(11, isNaN(idx) ? 0 : idx))];
+    }
+    async function saveMailToFolder2026() {
+      if (!state.mailItems.length) return;
+      if (!window.showDirectoryPicker) { await downloadMailZip2026(); return; }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        for (const m of state.mailItems) {
+          const monthDir = await dirHandle.getDirectoryHandle(getMonthFolderName(m.due), { create: true });
+          const safeName = (m.fileName || m.title || 'Beleg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+          const blob = window._mailFileBlobs?.[m.id];
+          const fh = await monthDir.getFileHandle(blob ? safeName : `${safeName}.txt`, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(blob || `Empfänger/Betreff: ${m.title}\r\nFrist: ${m.due || ''}\r\nBetrag: ${formatEuro(m.amount)}\r\nIBAN: ${m.iban || ''}\r\n`);
+          await writable.close();
+        }
+        showToast('In Monatsordner gespeichert!');
+      } catch (err) {}
+    }
+    async function downloadMailZip2026() {
+      if (!state.mailItems.length || typeof JSZip === 'undefined') return;
+      const zip = new JSZip();
+      const root = zip.folder('Rechnungseingang2026');
+      for (const m of state.mailItems) {
+        const monthFolder = root.folder(getMonthFolderName(m.due));
+        const safeName = (m.fileName || m.title || 'Beleg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+        const blob = window._mailFileBlobs?.[m.id];
+        monthFolder.file(blob ? safeName : `${safeName}.txt`, blob || `Empfänger/Betreff: ${m.title}\r\nFrist: ${m.due || ''}\r\nBetrag: ${formatEuro(m.amount)}\r\nIBAN: ${m.iban || ''}\r\n`);
+      }
+      const csv = '\uFEFFEmpfaenger_Betreff;IBAN;Betrag_EUR;Frist;Monatsordner;Quelle\r\n' +
+        state.mailItems.map(m => `"${(m.title || '').replace(/"/g, '""')}";"${m.iban || ''}";${Number(m.amount || 0).toFixed(2).replace('.', ',')};"${m.due || ''}";"${getMonthFolderName(m.due)}";"${m.source || ''}"`).join('\r\n');
+      root.file('Uebersicht_Zahlungsliste.csv', csv);
+      triggerFileDownload(await zip.generateAsync({ type: 'blob' }), 'Rechnungseingang2026_Post.zip');
+      showToast('Rechnungseingang2026_Post.zip heruntergeladen!');
+    }
+    function addQuickMailItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('mailNewTitle').value.trim();
+      const iban = document.getElementById('mailNewIban').value.trim().replace(/\s+/g, '').toUpperCase();
+      const amount = parseFloat(document.getElementById('mailNewAmount').value) || 0;
+      const due = document.getElementById('mailNewDue').value || new Date().toISOString().slice(0, 10);
+      if (!title) return;
+      state.mailItems.unshift({ id: crypto.randomUUID(), title, iban, amount, due, source: 'Zahlungsliste', done: false });
+      e.target.reset(); saveHubState(); renderMailModule(); showToast('In Posteingang & Zahlungsliste gespeichert!');
+    }
+    function removeMailItem(id) { state.mailItems = state.mailItems.filter(m => m.id !== id); saveHubState(); renderMailModule(); }
+    function downloadPaymentListCsv() {
+      const items = state.mailItems.filter(m => !m.done);
+      if (!items.length) return;
+      const md = getMandant();
+      const meta = `# Mandant: ${md.company || 'Mein Betrieb'}${md.iban ? ' | Auftraggeber-IBAN: ' + md.iban : ''}\r\n`;
+      const csv = '\uFEFF' + meta + 'Empfaenger_Betreff;Empfaenger_IBAN;Betrag_EUR;Frist;Quelle\r\n' +
+        items.map(m => `"${(m.title || '').replace(/"/g, '""')}";"${m.iban || ''}";${Number(m.amount || 0).toFixed(2).replace('.', ',')};"${m.due || ''}";"${m.source || ''}"`).join('\r\n');
+      triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Zahlungsliste_Buero5.csv');
+    }
+    function downloadSepaXml() {
+      const payable = state.mailItems.filter(m => !m.done && Number(m.amount || 0) > 0 && m.iban);
+      if (!payable.length) { showToast('Bitte mindestens einen offenen Betrag mit Empfänger-IBAN eintragen.'); return; }
+
+      const md = getMandant();
+      const dbtrName = (md.company || md.owner || 'Mein Betrieb').slice(0, 70);
+      const dbtrIban = (md.iban || '').replace(/\s+/g, '').toUpperCase();
+      const dbtrBic = (md.bic || '').replace(/\s+/g, '').toUpperCase() || 'NOTPROVIDED';
+
+      if (!dbtrIban) {
+        if (confirm('Für dein Online-Banking benötigt die SEPA-XML deine eigene Auftraggeber-IBAN unter „Mandant & Bank“. Jetzt eintragen?\n\n(Abbrechen = trotzdem mit Platzhalter-IBAN exportieren)')) {
+          openMandantModal();
+          setTimeout(() => document.getElementById('mdIban')?.focus(), 100);
+          return;
+        }
+      }
+
+      const finalDbtrIban = dbtrIban || 'DE00000000000000000000';
+      const escXml = (s) => String(s || '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+      const now = new Date().toISOString();
+      const total = payable.reduce((s, m) => s + Number(m.amount || 0), 0).toFixed(2);
+      const txs = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(m.title.slice(0, 70))}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(m.title.slice(0, 140))}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"><CstmrCdtTrfInitn><GrpHdr><MsgId>BUERO5-${Date.now()}</MsgId><CreDtTm>${now}</CreDtTm><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><InitgPty><Nm>${escXml(dbtrName)}</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>PMT-${Date.now()}</PmtInfId><PmtMtd>TRF</PmtMtd><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><ReqdExctnDt>${now.slice(0, 10)}</ReqdExctnDt><Dbtr><Nm>${escXml(dbtrName)}</Nm></Dbtr><DbtrAcct><Id><IBAN>${escXml(finalDbtrIban)}</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId><BIC>${escXml(dbtrBic)}</BIC></FinInstnId></DbtrAgt>${txs}</PmtInf></CstmrCdtTrfInitn></Document>`;
+      triggerFileDownload(new Blob([xml], { type: 'application/xml;charset=utf-8;' }), 'SEPA_Ueberweisung_Buero5.xml');
+      showToast(`SEPA-XML für ${dbtrName} heruntergeladen!`);
+    }
+
+    // =========================================================================
+    // MODUL 3: BUCHUNGSSTAPEL, EÜR & STEUER-SCHÄTZER (KORRIGIERT & GEPRÜFT)
+    // =========================================================================
+    function isStornoEntry(b) {
+      const s = `${b.docnum || ''} ${b.text || ''} ${b.partner || ''}`.toLowerCase();
+      return s.includes('-gs') || s.includes('storno') || s.includes('gutschrift');
+    }
+    function signedGross(b) {
+      const amt = Math.abs(Number(b.gross) || 0);
+      return b.status === 'Kontoauszug' ? amt : (isStornoEntry(b) ? -amt : amt);
+    }
+
+    // Erkennt Konto 1800 / 1890 / steuerfreie Konten unabhängig davon, ob sie in konto, gegenkonto oder im Text stehen
+    function isPrivatEntnahme1800(b) {
+      const k1 = String(b.konto || '').trim();
+      const k2 = String(b.gegenkonto || '').trim();
+      if (k1 === '1800' || k2 === '1800') return true;
+      return /privatentnahme/i.test(`${b.partner || ''} ${b.text || ''}`);
+    }
+    function isPrivatEinlage1890(b) {
+      const k1 = String(b.konto || '').trim();
+      const k2 = String(b.gegenkonto || '').trim();
+      if (k1 === '1890' || k2 === '1890') return true;
+      return /privateinlage/i.test(`${b.partner || ''} ${b.text || ''}`);
+    }
+    function isVatFreeBooking(b) {
+      const k1 = String(b.konto || '').trim();
+      const k2 = String(b.gegenkonto || '').trim();
+      return NO_VAT_ACCOUNTS.has(k1) || NO_VAT_ACCOUNTS.has(k2) || isPrivatEntnahme1800(b) || isPrivatEinlage1890(b);
+    }
+
+    function estimateESt(x) {
+      x = Math.max(0, x);
+      if (x <= 12096) return 0;
+      if (x <= 17443) { const y = (x - 12096) / 10000; return (932.30 * y + 1400) * y; }
+      if (x <= 68480) { const z = (x - 17443) / 10000; return (176.64 * z + 2397) * z + 1015.13; }
+      if (x <= 277825) return 0.42 * x - 10911.92;
+      return 0.45 * x - 19246.67;
+    }
+
+    function renderDatevModule() {
+      const tbody = document.getElementById('datevTableBody');
+      const emptyEl = document.getElementById('datevEmptyState');
+      const flt = document.getElementById('datevListFilter')?.value || 'ALL';
+      const basisMode = document.getElementById('eurBasisMode')?.value || 'AUTO_BANK';
+      const annualize = Boolean(document.getElementById('taxAnnualize')?.checked);
+      if (!tbody || !emptyEl) return;
+
+      const hasBankEntries = state.datevBookings.some(b => b.status === 'Kontoauszug');
+      const useOnlyBank = (basisMode === 'AUTO_BANK' && hasBankEntries);
+
+      // EÜR-relevante Buchungen ohne Doppelzählung zwischen Kontoauszug und hochgeladenen Einzelbelegen
+      const activeBookings = useOnlyBank
+        ? state.datevBookings.filter(b => b.status === 'Kontoauszug')
+        : state.datevBookings;
+
+      let incTotal = 0, incNet = 0;
+      let expTotal = 0, expNet = 0;
+      let ustOut = 0, ustIn = 0;
+      let taxIncNet = 0, taxExpNet = 0;
+      let sumPrivat1800 = 0, sumPrivat1890 = 0;
+      const activeMonths = new Set();
+
+      activeBookings.forEach(b => {
+        const gross = signedGross(b);
+        if (!gross) return;
+        const parts = String(b.date || '').split('-');
+        if (parts.length >= 2) activeMonths.add(`${parts[0]}-${parts[1]}`);
+
+        if (b.direction === 'INCOME') {
+          incTotal += gross;
+          if (isPrivatEinlage1890(b)) {
+            sumPrivat1890 += gross;
+            incNet += gross;
+          } else if (isVatFreeBooking(b)) {
+            incNet += gross;
+            taxIncNet += gross;
+          } else {
+            const net = gross / 1.19;
+            incNet += net;
+            taxIncNet += net;
+            ustOut += (gross - net);
+          }
+        } else {
+          expTotal += gross;
+          if (isPrivatEntnahme1800(b)) {
+            sumPrivat1800 += gross;
+            expNet += gross;
+            // Privatentnahmen (1800) mindern NICHT den steuerlichen Gewinn und enthalten KEINE Vorsteuer!
+          } else if (isVatFreeBooking(b)) {
+            expNet += gross;
+            taxExpNet += gross;
+          } else {
+            const net = gross / 1.19;
+            expNet += net;
+            taxExpNet += net;
+            ustIn += (gross - net);
+          }
+        }
+      });
+
+      document.getElementById('datevKpiIn').textContent = formatEuro(incTotal);
+      document.getElementById('datevKpiInNet').textContent = `Steuerl. Netto: ${formatEuro(taxIncNet)}`;
+      document.getElementById('datevKpiOut').textContent = formatEuro(expTotal);
+      document.getElementById('datevKpiOutNet').textContent = `Betriebsausg. Netto: ${formatEuro(taxExpNet)}`;
+      document.getElementById('datevKpiProfit').textContent = formatEuro(incTotal - expTotal);
+      document.getElementById('datevKpiProfitNet').textContent = `Steuerl. Ergebnis: ${formatEuro(taxIncNet - taxExpNet)}`;
+
+      // USt-Saldo (positiv = Zahllast ans Finanzamt, negativ = Vorsteuer-Erstattung)
+      const ustRaw = ustOut - ustIn;
+      const ustZahllast = Math.max(0, ustRaw);
+
+      // Steuerlicher Gewinn (Privatentnahmen 1800 und Privateinlagen 1890 bereits sauber neutralisiert!)
+      const rawTaxGain = taxIncNet - taxExpNet;
+      const taxGain = Math.max(0, rawTaxGain);
+      const monthCount = Math.max(1, Math.min(12, activeMonths.size || 1));
+      const factor = (annualize && monthCount < 12) ? (12 / monthCount) : 1;
+
+      const projectedGain = taxGain * factor;
+      const annualEst = estimateESt(projectedGain);
+      const annualEstWithChurch = annualEst + (document.getElementById('taxKirchensteuer')?.checked ? annualEst * 0.08 : 0);
+      // Rücklage anteilig für die vorhandenen Monate (bzw. volles Jahr wenn 12 Monate)
+      const estTotal = annualEstWithChurch / factor;
+
+      const annualGewst = projectedGain > 24500
+        ? (projectedGain - 24500) * 0.035 * ((parseFloat(document.getElementById('taxHebesatz')?.value) || 350) / 100)
+        : 0;
+      const gewst = annualGewst / factor;
+
+      const ustEl = document.getElementById('taxUst');
+      const ustHintEl = document.getElementById('taxUstHint');
+      if (ustRaw >= 0) {
+        ustEl.textContent = formatEuro(ustRaw);
+        ustEl.className = 'text-lg font-extrabold font-mono text-amber-300';
+        ustHintEl.textContent = `USt ${formatEuro(ustOut)} − VoSt ${formatEuro(ustIn)}`;
+      } else {
+        ustEl.textContent = `${formatEuro(ustRaw)}`;
+        ustEl.className = 'text-lg font-extrabold font-mono text-emerald-300';
+        ustHintEl.textContent = `Vorsteuer-Guthaben (Erstattung)`;
+      }
+
+      document.getElementById('taxEst').textContent = formatEuro(estTotal);
+      document.getElementById('taxGainHint').textContent = rawTaxGain <= 0
+        ? `Steuerl. Ergebnis: ${formatEuro(rawTaxGain)}`
+        : (projectedGain <= 12096
+            ? `Gewinn ${formatEuro(taxGain)} (< 12.096 € Freibetrag)`
+            : `Gewinn (o. 1800): ${formatEuro(taxGain)}${factor > 1 ? ` (${monthCount} Mon.)` : ''}`);
+
+      document.getElementById('taxGewst').textContent = formatEuro(gewst);
+      document.getElementById('taxPrivatHint').textContent = `Herausger. 1800: ${formatEuro(sumPrivat1800)}`;
+      document.getElementById('taxTotal').textContent = formatEuro(ustZahllast + estTotal + gewst);
+      document.getElementById('taxTotalHint').textContent = useOnlyBank
+        ? `Basis: ${activeBookings.length} Bank-Buchungen (${monthCount} Mon.)`
+        : `Basis: Alle ${activeBookings.length} Buchungen (${monthCount} Mon.)`;
+
+      const badgeDatev = document.getElementById('badge-datev');
+      if (badgeDatev) badgeDatev.textContent = state.datevBookings.length;
+
+      // BWA-Tabelle ebenfalls sauber ohne Doppelzählung
+      const bwaBody = document.getElementById('bwaTableBody');
+      if (bwaBody) {
+        const monthMap = {};
+        const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+        activeBookings.forEach(b => {
+          const gross = signedGross(b);
+          if (!gross) return;
+          const parts = (b.date || '').split('-');
+          const key = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : '2026-01';
+          const label = parts.length >= 2 ? `${monthNames[Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1))]} ${parts[0]}` : key;
+          if (!monthMap[key]) monthMap[key] = { key, label, incGross: 0, incNet: 0, expGross: 0, expNet: 0 };
+          if (b.direction === 'INCOME') {
+            if (!isPrivatEinlage1890(b)) {
+              monthMap[key].incGross += gross;
+              monthMap[key].incNet += isVatFreeBooking(b) ? gross : (gross / 1.19);
+            }
+          } else {
+            if (!isPrivatEntnahme1800(b)) {
+              monthMap[key].expGross += gross;
+              monthMap[key].expNet += isVatFreeBooking(b) ? gross : (gross / 1.19);
+            }
+          }
+        });
+        const rows = Object.values(monthMap).sort((a, b) => a.key.localeCompare(b.key));
+        window._lastBwaRows = rows;
+        bwaBody.innerHTML = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-slate-800">${escapeHtml(r.label)}</td><td class="p-2.5 text-right font-mono text-emerald-700">${formatEuro(r.incGross)}</td><td class="p-2.5 text-right font-mono text-emerald-600">${formatEuro(r.incNet)}</td><td class="p-2.5 text-right font-mono text-slate-800">${formatEuro(r.expGross)}</td><td class="p-2.5 text-right font-mono text-slate-600">${formatEuro(r.expNet)}</td><td class="p-2.5 text-right font-mono font-bold ${r.incNet - r.expNet >= 0 ? 'text-blue-700' : 'text-rose-700'}">${formatEuro(r.incNet - r.expNet)}</td></tr>`).join('') : '<tr><td colspan="6" class="p-4 text-center text-slate-400">Keine Buchungsdaten vorhanden.</td></tr>';
+      }
+
+      const susaBody = document.getElementById('susaTableBody');
+      if (susaBody) {
+        const susaFilter = document.getElementById('susaSourceFilter')?.value || 'BANK';
+        const accMap = {};
+        const addLeg = (acc, sollAmt, habenAmt) => {
+          const code = String(acc || '3400').trim();
+          if (!accMap[code]) accMap[code] = { acc: code, name: SKR03_NAMES[code] || `Konto ${code}`, count: 0, soll: 0, haben: 0 };
+          accMap[code].count++; accMap[code].soll += sollAmt; accMap[code].haben += habenAmt;
+        };
+        state.datevBookings.forEach(b => {
+          if (susaFilter === 'BANK' && b.status !== 'Kontoauszug') return;
+          if (susaFilter === 'NO_DUP' && hasBankEntries && b.status !== 'Kontoauszug') return;
+          const amt = signedGross(b);
+          if (!amt) return;
+          const konto = b.konto || (b.direction === 'INCOME' ? '8400' : '3400');
+          const gegenkonto = b.gegenkonto || '1200';
+          if (b.direction === 'INCOME') { addLeg(gegenkonto, amt > 0 ? amt : 0, amt < 0 ? Math.abs(amt) : 0); addLeg(konto, amt < 0 ? Math.abs(amt) : 0, amt > 0 ? amt : 0); }
+          else { addLeg(konto, amt > 0 ? amt : 0, amt < 0 ? Math.abs(amt) : 0); addLeg(gegenkonto, amt < 0 ? Math.abs(amt) : 0, amt > 0 ? amt : 0); }
+        });
+        const susaRows = Object.values(accMap).sort((a, b) => a.acc.localeCompare(b.acc));
+        window._lastSusaRows = susaRows;
+        let sumSoll = 0, sumHaben = 0;
+        susaBody.innerHTML = susaRows.length ? susaRows.map(r => {
+          sumSoll += r.soll; sumHaben += r.haben;
+          const saldo = r.soll - r.haben;
+          return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-bold text-slate-900">${escapeHtml(r.acc)}</td><td class="p-2.5 text-slate-700">${escapeHtml(r.name)}</td><td class="p-2.5 text-center font-mono text-slate-500">${r.count}</td><td class="p-2.5 text-right font-mono">${formatEuro(r.soll)}</td><td class="p-2.5 text-right font-mono">${formatEuro(r.haben)}</td><td class="p-2.5 text-right font-mono font-bold ${saldo >= 0 ? 'text-slate-900' : 'text-emerald-700'}">${formatEuro(Math.abs(saldo))}</td><td class="p-2.5 text-center font-mono font-bold">${saldo >= 0 ? 'S' : 'H'}</td></tr>`;
+        }).join('') + `<tr class="bg-slate-100 font-bold border-t-2 border-slate-300"><td class="p-2.5" colspan="3">Summenkontrolle</td><td class="p-2.5 text-right font-mono">${formatEuro(sumSoll)}</td><td class="p-2.5 text-right font-mono">${formatEuro(sumHaben)}</td><td class="p-2.5 text-right font-mono" colspan="2">${formatEuro(Math.abs(sumSoll - sumHaben))} Diff.</td></tr>` : '<tr><td colspan="7" class="p-4 text-center text-slate-400">Keine Buchungsdaten für SuSa vorhanden.</td></tr>';
+      }
+
+      const filtered = state.datevBookings.filter(b => {
+        if (flt === 'BANK') return b.status === 'Kontoauszug';
+        if (flt === 'BANK_IN') return b.status === 'Kontoauszug' && b.direction === 'INCOME';
+        if (flt === 'DOCS') return b.status !== 'Kontoauszug';
+        if (flt === 'INCOME') return b.direction === 'INCOME';
+        if (flt === 'EXPENSE') return b.direction === 'EXPENSE';
+        if (flt === 'PRIVAT') return isPrivatEntnahme1800(b) || isPrivatEinlage1890(b);
+        if (flt === 'STORNO') return isStornoEntry(b);
+        if (flt === 'CHECK') return Math.abs(Number(b.gross) || 0) === 0;
+        return true;
+      });
+      if (!filtered.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map(b => {
+        const val = signedGross(b);
+        const cls = b.direction === 'INCOME' ? (val >= 0 ? 'text-emerald-700' : 'text-rose-600') : 'text-slate-900';
+        return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono whitespace-nowrap">${formatDateDe(b.date)}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${escapeHtml(b.status || 'Beleg')}</span></td><td class="p-3"><div class="font-semibold text-slate-900">${escapeHtml(b.partner || '')}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.text || '')}</div></td><td class="p-3 font-mono text-slate-600">${escapeHtml(b.docnum || '–')}</td><td class="p-3 text-right font-mono font-bold ${cls}">${b.direction === 'INCOME' ? (val >= 0 ? '+' : '') : '-'}${formatEuro(Math.abs(val))}</td><td class="p-3 font-mono text-slate-600">${escapeHtml(b.konto || '')} / ${escapeHtml(b.gegenkonto || '1200')}</td></tr>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function removeZeroManualBookings() { state.datevBookings = state.datevBookings.filter(b => Math.abs(Number(b.gross) || 0) > 0); saveHubState(); renderDatevModule(); }
+    function downloadBwaCsv() {
+      const rows = window._lastBwaRows || [];
+      if (!rows.length) return;
+      const md = getMandant();
+      const csv = `\uFEFF# BWA Monatsuebersicht – ${md.company || 'Mein Betrieb'}\r\nMonat;Umsatz_Brutto;Umsatz_Netto;Ausgaben_Brutto;Ausgaben_Netto;Ergebnis_Netto\r\n` +
+        rows.map(r => `${r.label};${r.incGross.toFixed(2).replace('.', ',')};${r.incNet.toFixed(2).replace('.', ',')};${r.expGross.toFixed(2).replace('.', ',')};${r.expNet.toFixed(2).replace('.', ',')};${(r.incNet - r.expNet).toFixed(2).replace('.', ',')}`).join('\r\n');
+      triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'BWA_Monatsuebersicht.csv');
+    }
+    function downloadSusaCsv() {
+      const rows = window._lastSusaRows || [];
+      if (!rows.length) return;
+      const md = getMandant();
+      const csv = `\uFEFF# SuSa SKR03 – ${md.company || 'Mein Betrieb'}\r\nKonto;Bezeichnung;Anzahl;Soll;Haben;Endsaldo;SH\r\n` +
+        rows.map(r => { const s = r.soll - r.haben; return `${r.acc};"${r.name}";${r.count};${r.soll.toFixed(2).replace('.', ',')};${r.haben.toFixed(2).replace('.', ',')};${Math.abs(s).toFixed(2).replace('.', ',')};${s >= 0 ? 'S' : 'H'}`; }).join('\r\n');
+      triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'SuSa_SKR03.csv');
+    }
+    function downloadDatevExtfCsv() {
+      if (!state.datevBookings.length) return;
+      const md = getMandant();
+      const meta = `# Mandant: ${md.company || 'Mein Betrieb'}${md.datevBerater ? ' | Berater-Nr.: ' + md.datevBerater : ''}${md.datevMandant ? ' | Mandanten-Nr.: ' + md.datevMandant : ''}${md.iban ? ' | Bank: ' + md.iban : ''}\r\n`;
+      const csv = '\uFEFF' + meta + 'Datum;Status;Partner;Text;BelegNr;Brutto;Konto;Gegenkonto\r\n' +
+        state.datevBookings.map(b => `${b.date};"${b.status}";"${b.partner}";"${b.text}";"${b.docnum}";${signedGross(b).toFixed(2).replace('.', ',')};${b.konto};${b.gegenkonto}`).join('\r\n');
+      triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'EXTF_Buchungsstapel.csv');
+    }
+    function handleDatevUpload(event, type) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const today = new Date().toISOString().slice(0, 10);
+      files.forEach(f => state.datevBookings.unshift({ date: today, status: type === 'BANK' ? 'Kontoauszug' : 'Beleg', direction: type === 'INCOME' ? 'INCOME' : 'EXPENSE', partner: f.name.replace(/\.[^.]+$/, ''), text: 'Beleg hochgeladen – bitte Betrag prüfen', docnum: '–', gross: 0, konto: type === 'INCOME' ? '8400' : '3400', gegenkonto: '1200' }));
+      event.target.value = ''; saveHubState(); renderDatevModule(); showToast(`${files.length} Beleg(e) in den Stapel gelegt!`);
+    }
+    function handleDatevFolderUpload(event, type) { handleDatevUpload(event, type); }
+
+    // --- MODUL 4: FORMA DATANORM & UGS ---
+    function setDnLoading(show, text = 'Lese Datei aus...') {
+      const bar = document.getElementById('dnLoadingBar');
+      const txt = document.getElementById('dnLoadingText');
+      if (!bar) return;
+      if (txt) txt.textContent = text;
+      bar.classList.toggle('hidden', !show);
+    }
+
+    function renderDatanormModule() {
+      const tbody = document.getElementById('dnTableBody');
+      const emptyEl = document.getElementById('dnEmptyState');
+      const badge = document.getElementById('badge-datanorm');
+      if (badge) badge.textContent = state.dnArticles.length;
+      if (!tbody || !emptyEl) return;
+      if (!state.dnArticles.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = state.dnArticles.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-mono font-semibold text-slate-900">${escapeHtml(a.artnr)}</td>
+          <td class="p-2.5 text-slate-800">${escapeHtml(a.text1)}</td>
+          <td class="p-2.5 text-slate-500">${escapeHtml(a.supplier || '–')}</td>
+          <td class="p-2.5 text-right font-mono font-semibold text-emerald-700">${formatEuro(a.ek)}</td>
+          <td class="p-2.5 text-center">
+            <button type="button" onclick="removeHubDnArticle('${a.id}')" class="p-1 rounded hover:bg-rose-50 text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addHubDnArticle(e) {
+      e.preventDefault();
+      const artnr = document.getElementById('hubDnArtNr').value.trim().slice(0, 15);
+      const text1 = document.getElementById('hubDnText1').value.trim().slice(0, 40);
+      const supplier = document.getElementById('hubDnSupplier').value.trim();
+      const ek = parseFloat(document.getElementById('hubDnEk').value) || 0;
+      if (!artnr || !text1) return;
+      state.dnArticles.unshift({ id: crypto.randomUUID(), artnr, text1, supplier, ek, unit: 'STK' });
+      e.target.reset(); saveHubState(); renderDatanormModule();
+    }
+
+    function removeHubDnArticle(id) { state.dnArticles = state.dnArticles.filter(a => a.id !== id); saveHubState(); renderDatanormModule(); }
+
+    async function handleHubDnFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      setDnLoading(true, `Verarbeite ${files.length} Datei(en)...`);
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.csv') || lower.endsWith('.txt') || lower.endsWith('.ugl') || lower.endsWith('.ugs') || lower.endsWith('.001')) {
+          parseDnTextContent(await file.text(), file.name.replace(/\.[^.]+$/, ''));
+        } else {
+          const base = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+          const artMatch = base.match(/\b([A-Za-z0-9.-]{5,15})\b/);
+          state.dnArticles.unshift({ id: crypto.randomUUID(), artnr: (artMatch ? artMatch[1] : 'DOC-' + Math.floor(1000 + Math.random() * 9000)).slice(0, 15), text1: (base || 'Rechnungsposition').slice(0, 40), supplier: 'PDF / Foto Import', ek: 0, unit: 'STK' });
+        }
+      }
+      event.target.value = ''; setDnLoading(false); saveHubState(); renderDatanormModule(); showToast(`${files.length} Datei(en) eingelesen!`);
+    }
+
+    function parseDnTextContent(raw, defaultSupplier = 'Import') {
+      const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        if (line.startsWith('A;')) {
+          const p = line.split(';');
+          const artnr = (p[2] || '').trim().slice(0, 15);
+          const text1 = (p[4] || '').trim().slice(0, 40);
+          const ek = (parseFloat(p[9]) || 0) / 100;
+          if (artnr && text1) { state.dnArticles.unshift({ id: crypto.randomUUID(), artnr, text1, supplier: defaultSupplier, ek, unit: 'STK' }); added++; }
+          return;
+        }
+        const sep = line.includes(';') ? ';' : line.includes('\t') ? '\t' : null;
+        if (sep) {
+          const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 2 && !/^(art|artikel|pos)/i.test(cols[0])) {
+            const artnr = cols[0].slice(0, 15);
+            const text1 = cols[1].slice(0, 40);
+            const ek = parseFloat((cols[3] || cols[2] || '0').replace(/[^\d,.-]/g, '').replace(',', '.')) || 0;
+            if (artnr && text1) { state.dnArticles.unshift({ id: crypto.randomUUID(), artnr, text1, supplier: defaultSupplier, ek, unit: 'STK' }); added++; }
+          }
+        }
+      });
+      if (!added && raw.trim()) {
+        const priceMatch = raw.match(/(\d+[.,]\d{2})\s*€?/);
+        state.dnArticles.unshift({ id: crypto.randomUUID(), artnr: 'TXT-' + Math.floor(1000 + Math.random() * 9000), text1: lines[0].slice(0, 40), supplier: defaultSupplier, ek: priceMatch ? parseFloat(priceMatch[1].replace(',', '.')) : 0, unit: 'STK' });
+      }
+    }
+
+    function parseHubDnUrl() {
+      const url = (document.getElementById('hubDnUrlInput')?.value || '').trim();
+      if (!url) return;
+      try {
+        const u = new URL(url);
+        const host = u.hostname.replace(/^www\./, '').split('.')[0];
+        const parts = u.pathname.split('/').filter(Boolean);
+        const slug = (parts[parts.length - 1] || 'Web-Artikel').replace(/[-_]+/g, ' ');
+        const artMatch = url.match(/\b([0-9]{5,12}|[A-Z0-9]{2,}-[A-Z0-9]{3,})\b/i);
+        state.dnArticles.unshift({ id: crypto.randomUUID(), artnr: (artMatch ? artMatch[1] : 'WEB-' + Math.floor(1000 + Math.random() * 9000)).slice(0, 15), text1: slug.slice(0, 40), supplier: host.charAt(0).toUpperCase() + host.slice(1), ek: 0, unit: 'STK' });
+        document.getElementById('hubDnUrlInput').value = ''; saveHubState(); renderDatanormModule(); showToast('Produkt-Link übernommen!');
+      } catch (e) { showToast('Bitte einen gültigen Link eingeben.'); }
+    }
+
+    function parseHubDnPaste() {
+      const raw = (document.getElementById('hubDnPasteInput')?.value || '').trim();
+      if (!raw) return;
+      parseDnTextContent(raw, 'Text-Import');
+      document.getElementById('hubDnPasteInput').value = ''; saveHubState(); renderDatanormModule(); showToast('Text / Warenkorb übernommen!');
+    }
+
+    function exportHubDatanorm() {
+      if (!state.dnArticles.length) return;
+      const md = getMandant();
+      const fmt = document.getElementById('hubDnFormat')?.value || 'DATANORM04';
+      const pad = (val, len) => String(val || '').replace(/[\r\n;]/g, ' ').slice(0, len).padEnd(len, ' ');
+      const padNum = (val, len) => String(val || '').replace(/\D/g, '').slice(0, len).padStart(len, '0');
+      const now = new Date();
+      const ddmmyy = `${String(now.getDate()).padStart(2, '0')}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getFullYear()).slice(-2)}`;
+
+      if (fmt === 'CSV') {
+        const csv = '\uFEFFArtikelnummer;Bezeichnung;Lieferant;Einheit;EK_Netto\r\n' +
+          state.dnArticles.map(a => `"${a.artnr}";"${a.text1}";"${a.supplier || ''}";STK;${Number(a.ek || 0).toFixed(2).replace('.', ',')}`).join('\r\n');
+        triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Forma_Artikel.csv');
+        return;
+      }
+      if (fmt === 'UGS') {
+        const lines = [('V01' + pad(ddmmyy, 6) + pad(md.company || 'BUERO 5.0 COCKPIT', 30) + padNum(0, 16) + 'EUR').padEnd(128, ' ')];
+        state.dnArticles.forEach(a => { const c = padNum(Math.round((Number(a.ek) || 0) * 100), 10); lines.push(('A' + pad(a.artnr, 15) + padNum(100, 9) + 'STK' + pad(a.text1, 40) + c + c + padNum(0, 6)).padEnd(128, ' ')); });
+        lines.push(('E' + padNum(state.dnArticles.length, 6)).padEnd(128, ' '));
+        triggerFileDownload(new Blob([lines.join('\r\n') + '\r\n'], { type: 'application/octet-stream' }), 'BESTELL.UGS');
+        return;
+      }
+      const lines = [('V ' + ddmmyy + pad('Buero 5.0 Cockpit', 40) + pad(md.company || 'Mein Betrieb', 35) + pad('', 38) + '04EUR').padEnd(128, ' ')];
+      state.dnArticles.forEach(a => { const p = padNum(Math.round((Number(a.ek) || 0) * 1000), 8); lines.push(('AN' + pad(a.artnr, 15) + pad(a.text1, 40) + pad('', 40) + '20STK' + p + '01  ' + pad('WEBMAT', 10)).slice(0, 128).padEnd(128, ' ')); });
+      triggerFileDownload(new Blob([lines.join('\r\n') + '\r\n'], { type: 'application/octet-stream' }), 'DATANORM.001');
+    }
+
+    function loadHubDemoData() {
+      if (!state.prioTasks.length) {
+        state.prioTasks = [
+          { id: crypto.randomUUID(), title: 'Lieferantenrechnung Holzhandel Muster GmbH prüfen (Skontofrist)', category: 'PAYMENT', level: 'CRITICAL', score: 95, amount: 485.00, due: '2026-12-22', source: 'Muster-Beispiel', done: false },
+          { id: crypto.randomUUID(), title: 'Angebot Einbauschrank Familie Mustermann nachfassen', category: 'PROJECT', level: 'HIGH', score: 88, amount: 4950.00, due: '2026-12-23', source: 'Muster-Pipeline', done: false },
+          { id: crypto.randomUUID(), title: 'Monatsbelege & Kontoauszug abgleichen', category: 'CALENDAR', level: 'HIGH', score: 75, amount: 0, due: '2026-12-28', source: 'Muster-Termin', done: false }
+        ];
+      }
+      if (!state.mailItems.length) {
+        state.mailItems = [
+          { id: crypto.randomUUID(), title: 'Holzhandel Muster GmbH – Rechnung Nr. 2026-104', iban: 'DE00123456780000000001', amount: 485.00, due: '2026-12-22', source: 'Muster', done: false },
+          { id: crypto.randomUUID(), title: 'Werkzeugbedarf Beispiel KG – Rechnung Nr. 8841', iban: 'DE00123456780000000002', amount: 149.90, due: '2026-12-24', source: 'Muster', done: false }
+        ];
+      }
+      if (!state.emails.length) {
+        state.emails = [
+          { id: crypto.randomUUID(), from: 'Max Mustermann <kunde@beispiel.de>', subject: 'Rückfrage zum Angebot Einbauschrank', date: 'Heute 09:15', snippet: 'Guten Tag, vielen Dank für das Angebot. Können wir nächste Woche einen Aufmaßtermin...', body: 'Guten Tag,\n\nvielen Dank für das zugesandte Angebot. Können wir nächste Woche kurz telefonieren und einen Aufmaßtermin vor Ort abstimmen?\n\nViele Grüße\nMax Mustermann' }
+        ];
+      }
+      saveHubState(); renderPrioModule(); renderMailModule(); renderEmailModule(); showToast('Neutrale Muster-Beispiele geladen!');
+    }
+
+    function exportHubBackup() { triggerFileDownload(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'buero5_backup.json'); }
+    function importHubBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...state, ...parsed, mandant: { ...DEFAULT_MANDANT, ...(parsed.mandant || {}) } };
+          saveHubState();
+          applyMandantToUi();
+          renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
+          showToast('Backup geladen!');
+        } catch (err) {}
+      };
+      r.readAsText(file);
+    }
+    function triggerFileDownload(blob, filename) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); }
+    function formatEuro(val) { return Number(val || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+    function formatDateDe(iso) { if (!iso || !iso.includes('-')) return iso || ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      if (!c) return;
+      const t = document.createElement('div');
+      t.className = 'bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold border-l-4 border-emerald-400';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
