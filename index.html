@@ -77,7 +77,7 @@
 
           <button type="button" onclick="openGoogleWorkspaceModal()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer">
             <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Google &amp; KI</span>
+            <span class="hidden sm:inline">Cloud &amp; KI</span>
             <span class="sm:hidden">Cloud/KI</span>
           </button>
 
@@ -302,7 +302,7 @@
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="cloud" class="w-5 h-5 text-sky-400"></i>
-          <h3 class="text-sm sm:text-base font-bold">Google Workspace &amp; Echte KI-Erkennung</h3>
+          <h3 class="text-sm sm:text-base font-bold">Cloud &amp; Backup &middot; KI-Erkennung</h3>
         </div>
         <button type="button" onclick="closeGoogleWorkspaceModal()" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -320,7 +320,8 @@
             <span id="geminiKeyStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Offline-Parser aktiv</span>
           </div>
           <p class="text-[11px] text-violet-900 leading-relaxed">
-            Digitale PDFs &amp; Bank-CSVs liest die App bereits <strong>komplett ohne Key lokal</strong> aus. Für <strong>abfotografierte Belege/Tankquittungen</strong>, <strong>Produkt-Links</strong> und <strong>echte KI-Formulierung</strong> kannst du hier lokal deinen kostenlosen Google AI Studio Key hinterlegen (wird niemals hochgeladen).
+            Digitale PDFs &amp; Bank-CSVs liest die App bereits <strong>komplett ohne Key lokal</strong> aus. Für <strong>abfotografierte Belege/Tankquittungen</strong>, <strong>Produkt-Links</strong> und <strong>echte KI-Formulierung</strong> kannst du hier deinen Google AI Studio Key hinterlegen.
+            <br><strong>Hinweis zur Datenübertragung:</strong> Der Key wird nur lokal in diesem Browser (<code>localStorage</code>) gespeichert und nicht an den App-Autor übertragen. Sobald du aber eine KI-Funktion auslöst (Foto-Erkennung, Produkt-Link, KI-Antwort), sendet dein Browser den Key zusammen mit den jeweiligen Daten (Beleg/Foto, Mailtext oder URL) <strong>direkt an die Gemini-API von Google</strong>.
           </p>
           <div class="flex gap-2">
             <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="flex-1 rounded-xl border border-violet-300 bg-white px-3 py-1.5 text-xs font-mono focus:ring-2 focus:ring-violet-500 outline-none" />
@@ -375,6 +376,112 @@
             </button>
           </div>
           <p id="gwsSyncStatusText" class="text-[11px] text-slate-500">Status: Noch nicht mit Google OAuth verbunden.</p>
+        </div>
+        <!-- WEITERE CLOUD-SYSTEME (v3) -->
+        <div class="border-t border-slate-200 pt-3 space-y-3" id="cloudBackupSection">
+          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="cloud-cog" class="w-4 h-4 text-indigo-600"></i>
+            <span>Weitere Cloud-Systeme für das JSON-Backup</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Gesichert wird jeweils dieselbe JSON-Datei wie beim lokalen „Backup“ (<code>buero5_cockpit_backup.json</code>) – ohne Gemini-Key und ohne Cloud-Zugangsdaten. Die Scans aus dem Beleg-Tresor (IndexedDB) sind wie beim lokalen Backup nicht enthalten.</p>
+
+          <!-- Microsoft OneDrive / SharePoint -->
+          <details class="rounded-xl border border-sky-200 bg-sky-50/60 p-3" id="cloudOneDriveBox">
+            <summary class="text-xs font-bold text-sky-950 cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> Microsoft OneDrive / SharePoint
+              <span id="msStatusBadge" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Nicht verbunden</span>
+            </summary>
+            <div class="mt-2.5 space-y-2 text-[11px] text-slate-700">
+              <p class="leading-relaxed">Benötigt eine App-Registrierung in Microsoft Entra ID (Plattform „Single-Page-Anwendung“) mit der Redirect-URI <code id="msRedirectHint" class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-mono break-all">https://...</code> und den delegierten Graph-Berechtigungen <code>Files.ReadWrite</code> und <code>User.Read</code>.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold mb-1">Microsoft Anwendungs-(Client-)ID</label>
+                  <input type="text" id="msClientIdInput" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Tenant-ID (optional, sonst „common“)</label>
+                  <input type="text" id="msTenantIdInput" placeholder="common / organizations / Tenant-ID" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold mb-1">SharePoint-Laufwerk-ID (optional – leer = eigenes OneDrive)</label>
+                  <input type="text" id="msDriveIdInput" placeholder="leer lassen für OneDrive" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="connectMicrosoftOneDrive()" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="log-in" class="w-4 h-4"></i><span>Mit Microsoft anmelden (Popup)</span></button>
+                <button type="button" onclick="disconnectMicrosoftOneDrive()" class="py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Trennen</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="saveBackupToOneDrive()" class="p-2.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="upload-cloud" class="w-4 h-4 text-sky-600 shrink-0"></i><span>Backup auf OneDrive sichern</span></button>
+                <button type="button" onclick="loadBackupFromOneDrive()" class="p-2.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="download-cloud" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Backup von OneDrive laden</span></button>
+              </div>
+              <p id="msStatusText" class="text-slate-500">Status: Nicht mit Microsoft verbunden.</p>
+            </div>
+          </details>
+
+          <!-- Nextcloud / OwnCloud / WebDAV -->
+          <details class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3" id="cloudWebdavBox">
+            <summary class="text-xs font-bold text-indigo-950 cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="server" class="w-4 h-4 text-indigo-600"></i> Nextcloud / OwnCloud / WebDAV
+            </summary>
+            <div class="mt-2.5 space-y-2 text-[11px] text-slate-700">
+              <div>
+                <label class="block font-semibold mb-1">WebDAV-Adresse (Ordner oder komplette Datei-URL)</label>
+                <input type="url" id="webdavUrlInput" placeholder="https://cloud.example.de/remote.php/dav/files/BENUTZER/Buero5/" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500" />
+                <p class="text-slate-500 mt-0.5">Bei Nextcloud: Einstellungen &rarr; Dateien &rarr; „WebDAV-URL“ kopieren. Endet die Adresse nicht auf .json, wird <code>buero5_cockpit_backup.json</code> angehängt.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold mb-1">Benutzername</label>
+                  <input type="text" id="webdavUserInput" autocomplete="off" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">App-Passwort</label>
+                  <input type="password" id="webdavPassInput" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" id="webdavSaveLocalChk" class="mt-0.5 rounded border-slate-400" />
+                <span>Zugangsdaten dauerhaft in diesem Browser speichern (<code>localStorage</code>) – nur auf einem geschützten Gerät aktivieren. Standard: nur für diese Browser-Sitzung.</span>
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="testWebdavConnection()" class="p-2.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="plug-zap" class="w-4 h-4 text-indigo-600 shrink-0"></i><span>Verbindung testen</span></button>
+                <button type="button" onclick="saveBackupToWebdav()" class="p-2.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-600 shrink-0"></i><span>Backup hochladen (PUT)</span></button>
+                <button type="button" onclick="loadBackupFromWebdav()" class="p-2.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="download-cloud" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Backup laden (GET)</span></button>
+              </div>
+              <p class="text-slate-500 leading-relaxed"><strong>CORS-Hinweis:</strong> Der Browser darf nur direkt auf den WebDAV-Server zugreifen, wenn dieser Cross-Origin-Anfragen von dieser Adresse erlaubt (Header <code>Access-Control-Allow-Origin</code>, Methoden PUT/GET/PROPFIND, Header <code>Authorization</code>). Blockiert der Server das, erscheint hier eine Fehlermeldung – nutze dann den „Lokalen Cloud-Sync-Ordner“ oder das lokale JSON-Backup.</p>
+              <p id="webdavStatusText" class="text-slate-500">Status: Noch nicht getestet.</p>
+            </div>
+          </details>
+
+          <!-- Lokaler Cloud-Sync-Ordner -->
+          <details class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3" id="cloudLocalFolderBox">
+            <summary class="text-xs font-bold text-emerald-950 cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="folder-sync" class="w-4 h-4 text-emerald-600"></i> Lokaler Cloud-Sync-Ordner (OneDrive, Nextcloud, Dropbox, iCloud …)
+            </summary>
+            <div class="mt-2.5 space-y-2 text-[11px] text-slate-700">
+              <p class="leading-relaxed">Wähle direkt einen Ordner auf deinem PC, der von einem Cloud-Programm synchronisiert wird. Die App schreibt und liest dort <code>buero5_cockpit_backup.json</code>; die Synchronisation übernimmt dein Cloud-Programm. Kein OAuth nötig. Funktioniert in Chrome/Edge am Desktop.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="chooseLocalSyncFolder()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="folder-open" class="w-4 h-4"></i><span>Sync-Ordner wählen</span></button>
+                <span id="localFolderName" class="text-slate-600 font-semibold">Kein Ordner gewählt</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="saveBackupToLocalFolder()" class="p-2.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="save" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Backup in Sync-Ordner speichern</span></button>
+                <button type="button" onclick="loadBackupFromLocalFolder()" class="p-2.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="folder-input" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Backup aus Sync-Ordner laden</span></button>
+              </div>
+              <p id="localFolderStatusText" class="text-slate-500">Status: Kein Ordner gewählt.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- DSGVO / EIGENVERANTWORTUNG -->
+        <div class="rounded-xl border-2 border-amber-300 bg-amber-50 p-3.5 space-y-1.5" id="dsgvoInlineNotice">
+          <div class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+            <span>Datenschutz- &amp; Eigenverantwortungshinweis (DSGVO)</span>
+          </div>
+          <p class="text-[11px] text-amber-950 leading-relaxed">Diese App ist ein lokales Browser-Werkzeug. Deine Daten bleiben im Browser dieses Geräts, außer du nutzt selbst eine Cloud-, Google- oder KI-Funktion – dann gehen die jeweiligen Daten direkt an diesen Anbieter. An den Autor der App werden keine Daten gesendet. Für die Einhaltung der Datenschutzgesetze (DSGVO / BDSG) bist allein du bzw. dein Unternehmen verantwortlich.</p>
+          <button type="button" onclick="openDsgvoModal()" class="text-[11px] font-bold text-amber-800 underline cursor-pointer">Vollständigen Hinweis lesen</button>
         </div>
       </div>
     </div>
@@ -779,6 +886,7 @@
           <span>BWA als CSV</span>
         </button>
       </div>
+      <div class="mobile-scroll-hint md:hidden px-3 pt-2 text-[10px] font-semibold text-slate-500 flex items-center gap-1" aria-hidden="true"><span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">&larr; seitlich scrollen &rarr;</span></div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -812,6 +920,7 @@
           <span>SuSa als CSV</span>
         </button>
       </div>
+      <div class="mobile-scroll-hint md:hidden px-3 pt-2 text-[10px] font-semibold text-slate-500 flex items-center gap-1" aria-hidden="true"><span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">&larr; seitlich scrollen &rarr;</span></div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -854,6 +963,7 @@
         </div>
         <span class="text-[11px] text-slate-500">Betrag, USt % &amp; Konto direkt in der Zeile anpassbar</span>
       </div>
+      <div class="mobile-scroll-hint md:hidden px-3 pt-2 text-[10px] font-semibold text-slate-500 flex items-center gap-1" aria-hidden="true"><span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">&larr; seitlich scrollen &rarr;</span></div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -1084,6 +1194,74 @@
     </div>
   </div>
 
+  <!-- FUSSZEILE MIT DATENSCHUTZ-LINK -->
+  <footer class="mt-auto border-t border-slate-200 bg-white/70">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 text-center">
+      <span>Büro 5.0 Master-Cockpit &middot; lokales Browser-Werkzeug</span>
+      <button type="button" onclick="openDsgvoModal()" id="footerDsgvoLink" class="font-semibold text-slate-700 underline hover:text-indigo-700 cursor-pointer">Datenschutz &amp; Eigenverantwortung (DSGVO)</button>
+    </div>
+  </footer>
+
+  <!-- DSGVO-HINWEIS MODAL -->
+  <div id="dsgvoModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-amber-500 text-amber-950 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          <h3 class="text-sm sm:text-base font-extrabold">Datenschutz- &amp; Eigenverantwortungshinweis (DSGVO)</h3>
+        </div>
+        <button type="button" onclick="closeDsgvoModal()" class="p-1 rounded-lg hover:bg-amber-400 cursor-pointer" aria-label="Schließen">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700 overflow-y-auto custom-scrollbar leading-relaxed" id="dsgvoModalBody">
+        <p><strong>Lokales Browser-Werkzeug:</strong> Alle Eingaben, Belege und Einstellungen werden ausschließlich lokal in diesem Browser gespeichert (localStorage und IndexedDB). An den Autor der App werden keine Daten gesendet; die App selbst hat keinen eigenen Server.</p>
+        <p><strong>Datenübertragungen an Dritte nur durch deine Nutzung:</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Gemini-KI (Google):</strong> Der API-Key liegt lokal im Browser. Löst du eine KI-Funktion aus, sendet dein Browser den Key und die jeweiligen Daten (Beleg/Foto, Mailtext oder Produkt-URL) direkt an die Gemini-API von Google.</li>
+          <li><strong>Google Workspace:</strong> Gmail-, Drive- und Kalender-Zugriffe gehen direkt an Google.</li>
+          <li><strong>Microsoft OneDrive / SharePoint, Nextcloud / WebDAV, lokaler Sync-Ordner:</strong> Backups werden direkt an den jeweiligen Dienst bzw. Ordner übertragen.</li>
+          <li><strong>Technische Bibliotheken</strong> (z. B. Darstellung, PDF-Lesen) werden von externen CDNs geladen; dabei sieht der CDN-Anbieter technisch bedingt deine IP-Adresse.</li>
+        </ul>
+        <p><strong>Eigenverantwortung:</strong> Für die Einhaltung der Datenschutzgesetze (DSGVO, BDSG) bist allein du bzw. dein Unternehmen als Verantwortlicher zuständig. Dazu gehören insbesondere:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>eine Rechtsgrundlage für die Verarbeitung von Kunden-, Lieferanten- und Beschäftigtendaten,</li>
+          <li>Auftragsverarbeitungsverträge (AV-Vertrag) mit Google, Microsoft bzw. dem jeweiligen Cloud-Anbieter, soweit erforderlich,</li>
+          <li>die Nutzung nur in geschützten Umgebungen (z. B. Google Workspace, verwaltete Firmenkonten und -geräte) und der Schutz des Geräts vor unbefugtem Zugriff,</li>
+          <li>Informationspflichten, Löschfristen und die Sicherheit gespeicherter Zugangsdaten.</li>
+        </ul>
+        <p class="text-slate-500">Dieser Hinweis ist eine allgemeine Information und keine Rechtsberatung. Bei Fragen wende dich an deinen Datenschutzbeauftragten oder eine fachkundige Beratung.</p>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeDsgvoModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATEV: WARNUNG FEHLENDE BERATER-/MANDANTENNUMMER -->
+  <div id="datevMandantWarnModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-amber-500 text-amber-950 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <h3 class="text-sm sm:text-base font-extrabold">DATEV-Export: Berater-/Mandantennummer fehlt</h3>
+        </div>
+        <button type="button" onclick="closeDatevMandantWarn()" class="p-1 rounded-lg hover:bg-amber-400 cursor-pointer" aria-label="Schließen">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700">
+        <p id="datevMandantWarnText" class="leading-relaxed"></p>
+        <p class="leading-relaxed text-slate-500">Die App setzt bewusst keine erfundenen Nummern (wie „Berater 1001 / Mandant 1“) ein. DATEV ordnet den Buchungsstapel über diese Nummern zu – ohne sie kann der Import beim Steuerberater abgelehnt werden.</p>
+        <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onclick="closeDatevMandantWarn()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Abbrechen</button>
+          <button type="button" onclick="exportDatevWithEmptyMandant()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-semibold cursor-pointer">Trotzdem mit leeren Feldern exportieren</button>
+          <button type="button" onclick="openMandantFromDatevWarn()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Mandanten-Einstellungen öffnen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
@@ -1275,8 +1453,22 @@
     // INITIALISIERUNG
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
+      if (handleMicrosoftPopupRedirect()) return;
       try {
         if (window.lucide) lucide.createIcons();
+      } catch (e) {}
+
+      const msRedirectEl = document.getElementById('msRedirectHint');
+      if (msRedirectEl && window.location?.origin && window.location.origin !== 'null') msRedirectEl.textContent = msRedirectUri();
+      try {
+        const msCid = document.getElementById('msClientIdInput');
+        if (msCid) msCid.value = localStorage.getItem(MS_CLIENT_ID_KEY) || '';
+        const msTen = document.getElementById('msTenantIdInput');
+        if (msTen) msTen.value = localStorage.getItem(MS_TENANT_KEY) || '';
+        const msDrv = document.getElementById('msDriveIdInput');
+        if (msDrv) msDrv.value = localStorage.getItem(MS_DRIVE_KEY) || '';
+        restoreWebdavCfg();
+        restoreLocalSyncFolder();
       } catch (e) {}
 
       const originEl = document.getElementById('gwsOriginHint');
@@ -2765,6 +2957,7 @@
             <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
               ${m.due ? `<span>Frist: <strong>${escapeHtml(formatDateDe(m.due))}</strong></span>` : ''}
               ${ibanBadge}
+              <span class="text-slate-500" title="Empfängername im SEPA-XML">SEPA-Empf.: <strong>${escapeHtml(sanitizeSepaText(getSepaRecipientName(m), 70) || '–')}</strong></span>
               <span class="text-slate-400">${escapeHtml(m.source || 'Upload')}</span>
             </div>
             ${m.excerpt ? `<div class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(m.excerpt)}</div>` : ''}
@@ -2807,6 +3000,7 @@
         'Passe Empfänger/Betreff, Zahlbetrag, Frist oder Empfänger-IBAN an:',
         [
           { key: 'title', label: 'Empfänger / Betreff', value: m.title || '' },
+          { key: 'recipient', label: 'SEPA-Empfängername (Zahlungsempfänger, max. 70 Zeichen)', value: getSepaRecipientName(m) },
           { key: 'amount', label: 'Betrag Brutto (EUR)', value: String(m.amount || 0), mono: true },
           { key: 'due', label: 'Zahlungsfrist', type: 'date', value: m.due || getLocalIsoDate() },
           { key: 'iban', label: 'Empfänger-IBAN (ISO Modulo-97 Prüfung)', value: m.iban || '', mono: true, placeholder: 'DE00...' }
@@ -2817,6 +3011,7 @@
             showToast('Hinweis: IBAN-Prüfziffer ist ungültig – für SEPA-XML bitte korrigieren.', 'error');
           }
           m.title = (vals.title || '').trim() || m.title;
+          m.recipient = (vals.recipient || '').trim() || deriveRecipientFromTitle(m.title);
           m.amount = Math.abs(parseGermanMoney(vals.amount));
           m.due = vals.due || m.due;
           m.iban = cleanIban;
@@ -2942,6 +3137,7 @@
             due: parsed.due || parsed.date || getLocalIsoDate(),
             excerpt: parsed.excerpt || '',
             source: `${parsed.method} (dauerhaft gespeichert)`,
+            recipient: String(parsed.partner || '').trim(),
             done: false
           });
         }
@@ -3012,7 +3208,7 @@
         showToast('Empfänger-IBAN hat eine ungültige Prüfziffer (Modulo-97)!', 'error');
         return;
       }
-      state.mailItems.unshift({ id: crypto.randomUUID(), title, iban, amount, due, source: 'Zahlungsliste', done: false });
+      state.mailItems.unshift({ id: crypto.randomUUID(), title, iban, amount, due, source: 'Zahlungsliste', recipient: deriveRecipientFromTitle(title), done: false });
       e.target.reset(); saveHubState(); renderMailModule(); showToast('In Posteingang & Zahlungsliste gespeichert!');
     }
 
@@ -3036,7 +3232,7 @@
     // SEPA-XML Export nach aktuellem DK-Standard pain.001.001.09 (oder .03) + strikter IBAN-Prüfung ohne Dummy-IBAN!
     function downloadSepaXml() {
       const md = getMandant();
-      const dbtrName = (md.company || md.owner || '').trim().slice(0, 70);
+      const dbtrName = sanitizeSepaText(md.company || md.owner || '', 70);
       const dbtrIban = (md.iban || '').replace(/\s+/g, '').toUpperCase();
       const dbtrBic = (md.bic || '').replace(/\s+/g, '').toUpperCase();
 
@@ -3061,13 +3257,13 @@
 
       if (ver === '03') {
         const dbtrAgt03 = dbtrBic ? `<BIC>${escXml(dbtrBic)}</BIC>` : `<Othr><Id>NOTPROVIDED</Id></Othr>`;
-        const txs03 = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(m.title.slice(0, 70))}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(m.title.slice(0, 140))}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
+        const txs03 = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(sanitizeSepaText(getSepaRecipientName(m), 70) || 'Empfaenger')}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(sanitizeSepaText(m.title, 140) || 'Zahlung')}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
         const xml03 = `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"><CstmrCdtTrfInitn><GrpHdr><MsgId>BUERO5-${Date.now()}</MsgId><CreDtTm>${nowIso}</CreDtTm><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><InitgPty><Nm>${escXml(dbtrName)}</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>PMT-${Date.now()}</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt>${execDate}</ReqdExctnDt><Dbtr><Nm>${escXml(dbtrName)}</Nm></Dbtr><DbtrAcct><Id><IBAN>${escXml(dbtrIban)}</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId>${dbtrAgt03}</FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>${txs03}</PmtInf></CstmrCdtTrfInitn></Document>`;
         triggerFileDownload(new Blob([xml03], { type: 'application/xml;charset=utf-8;' }), 'SEPA_pain.001.001.03.xml');
       } else {
         // Aktueller Deutsche-Kreditwirtschaft-Standard pain.001.001.09 (<ReqdExctnDt><Dt>..., <BICFI> / NOTPROVIDED)
         const dbtrAgt09 = dbtrBic ? `<BICFI>${escXml(dbtrBic)}</BICFI>` : `<Othr><Id>NOTPROVIDED</Id></Othr>`;
-        const txs09 = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(m.title.slice(0, 70))}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(m.title.slice(0, 140))}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
+        const txs09 = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(sanitizeSepaText(getSepaRecipientName(m), 70) || 'Empfaenger')}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(sanitizeSepaText(m.title, 140) || 'Zahlung')}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
         const xml09 = `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn><GrpHdr><MsgId>BUERO5-${Date.now()}</MsgId><CreDtTm>${nowIso}</CreDtTm><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><InitgPty><Nm>${escXml(dbtrName)}</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>PMT-${Date.now()}</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt><Dt>${execDate}</Dt></ReqdExctnDt><Dbtr><Nm>${escXml(dbtrName)}</Nm></Dbtr><DbtrAcct><Id><IBAN>${escXml(dbtrIban)}</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId>${dbtrAgt09}</FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>${txs09}</PmtInf></CstmrCdtTrfInitn></Document>`;
         triggerFileDownload(new Blob([xml09], { type: 'application/xml;charset=utf-8;' }), 'SEPA_pain.001.001.09.xml');
       }
@@ -3495,13 +3691,22 @@
     }
 
     // Offizieller DATEV EXTF v700 Buchungsstapel-Export (inkl. Zeile-1 EXTF-Header, BU-Schlüssel für 19 % / 7 % / 0 %)
-    function downloadDatevExtfCsv() {
-      const valid = state.datevBookings.filter(b => Math.abs(Number(b.gross) || 0) > 0);
+    function downloadDatevExtfCsv(opts = {}) {
+      const dedup = dedupeDatevExportBookings(state.datevBookings);
+      const valid = dedup.kept;
       if (!valid.length) { showToast('Keine Buchungen > 0,00 € für den DATEV-Export vorhanden.', 'error'); return; }
 
       const md = getMandant();
-      const berater = (md.datevBerater || '1001').replace(/\D/g, '') || '1001';
-      const mandant = (md.datevMandant || '1').replace(/\D/g, '') || '1';
+      const berater = String(md.datevBerater || '').replace(/\D/g, '');
+      const mandant = String(md.datevMandant || '').replace(/\D/g, '');
+      if ((!berater || !mandant) && !opts.allowEmptyMandant) {
+        const missing = [!berater ? 'DATEV Berater-Nr.' : '', !mandant ? 'DATEV Mandanten-Nr.' : ''].filter(Boolean).join(' und ');
+        const t = document.getElementById('datevMandantWarnText');
+        if (t) t.textContent = 'In den Mandanten-Einstellungen fehlt: ' + missing.replace(/\.$/, '') + '. Ohne diese Angabe(n) bleibt das Feld im DATEV-Kopf leer.';
+        document.getElementById('datevMandantWarnModal')?.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
       const now = new Date();
       const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}000`;
 
@@ -3555,7 +3760,7 @@
         const [, mm, dd] = String(b.date || getLocalIsoDate()).split('-');
         const belegDatum = `${(dd || '01').padStart(2, '0')}${(mm || '01').padStart(2, '0')}`;
         const beleg1 = String(b.docnum && b.docnum !== '–' ? b.docnum : '').replace(/[";]/g, '').slice(0, 36);
-        const bText = `${b.partner || ''} ${b.text || ''}`.trim().replace(/"/g, '""').replace(/[\r\n;]+/g, ' ').slice(0, 60);
+        const bText = buildDatevBuchungstext(b);
 
         // Soll/Haben bezogen auf Feld "Konto": Einnahme -> Erlöskonto im Haben ("H"), Ausgabe -> Aufwandskonto im Soll ("S")
         const sh = isInc ? '"H"' : '"S"';
@@ -3569,7 +3774,11 @@
 
       const csv = '\uFEFF' + [headerLine1, headerLine2, ...lines].join('\r\n') + '\r\n';
       triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'EXTF_Buchungsstapel.csv');
-      showToast(`Offizielle EXTF_Buchungsstapel.csv (${valid.length} Buchungen) heruntergeladen!`);
+      const dupInfo = dedup.skipped
+        ? ` – ${dedup.skipped} Dublette(n) übersprungen (${dedup.dupBankVsDoc} Rechnung/Kontoauszug, ${dedup.dupSameSource} doppelt importiert)`
+        : ' – keine Dubletten';
+      const emptyInfo = (!berater || !mandant) ? ' – ACHTUNG: Berater-/Mandantennummer leer' : '';
+      showToast(`EXTF_Buchungsstapel.csv mit ${valid.length} Buchungen heruntergeladen${dupInfo}${emptyInfo}!`, (!berater || !mandant) ? 'error' : 'success');
     }
 
     function downloadBwaCsv() {
@@ -3732,22 +3941,21 @@
               } catch (e) {}
             }
 
+            let fileAdded = 0;
             if (!extractedViaAi && isPdf) {
               const pdfText = await extractTextFromPdfFile(f);
               const parsedHead = parseGermanDocumentText(pdfText, f.name);
               const lines = pdfText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              // v3: erkennt auch Positionsnummern vor der Artikelnummer (1 / 010 / 1. / Pos. 1) und schließt Summenzeilen aus.
+              // Kein Fallback mehr auf die Netto-/Rechnungssumme als „Artikel“.
               lines.forEach(l => {
-                // Erkennt typische Rechnungspositionszeilen mit Artikelnummer + Text + Einzelpreis
-                const m = l.match(/^([A-Z0-9][A-Z0-9._-]{3,14})\s+(.{6,55}?)\s+(\d{1,4},\d{2})(?:\s|$)/i);
-                if (m && !/summe|mwst|ust|übertrag|gesamt/i.test(m[2])) {
-                  upsertDnArticle({ artnr: m[1], text1: m[2], supplier: parsedHead.partner, ek: parseGermanMoney(m[3]) });
+                const item = parseDnPdfLine(l);
+                if (item) {
+                  upsertDnArticle({ artnr: item.artnr, text1: item.text1, supplier: parsedHead.partner, ek: item.ek });
                   added++;
+                  fileAdded++;
                 }
               });
-              if (added === 0 && parsedHead.gross > 0) {
-                upsertDnArticle({ artnr: parsedHead.docnum || 'POS-1', text1: parsedHead.partner, supplier: parsedHead.partner, ek: parsedHead.gross / 1.19 });
-                added++;
-              }
             }
           }
         }
@@ -3873,6 +4081,735 @@
     }
 
     // =========================================================================
+
+    // =========================================================================
+    // v3: DATENSCHUTZ-HINWEIS (DSGVO)
+    // =========================================================================
+    function openDsgvoModal() {
+      document.getElementById('dsgvoModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeDsgvoModal() {
+      document.getElementById('dsgvoModal')?.classList.add('hidden');
+    }
+
+    // Gemeinsames Übernehmen eines geladenen JSON-Backups (Drive, OneDrive, WebDAV, Sync-Ordner)
+    function applyLoadedHubBackup(loaded, sourceLabel) {
+      if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) throw new Error('Kein gültiges Backup-Objekt');
+      state = { ...state, ...loaded, mandant: { ...DEFAULT_MANDANT, ...(loaded.mandant || {}) } };
+      saveHubState();
+      applyMandantToUi();
+      renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
+      showToast('Stand erfolgreich ' + sourceLabel + ' geladen!');
+    }
+
+    function confirmApplyLoadedBackup(loaded, sourceLabel) {
+      openCustomConfirm(
+        'Backup wiederherstellen',
+        'Backup ' + sourceLabel + ' geladen. Der aktuelle Stand in diesem Browser wird damit überschrieben. Fortfahren?',
+        () => { try { applyLoadedHubBackup(loaded, sourceLabel); } catch (e) { showToast('Ungültige JSON-Backupdatei.', 'error'); } },
+        'Wiederherstellen'
+      );
+    }
+
+    // =========================================================================
+    // v3: MICROSOFT ONEDRIVE / SHAREPOINT (OAuth 2.0 Auth-Code + PKCE, Microsoft Graph)
+    // =========================================================================
+    const MS_CLIENT_ID_KEY = 'buero5_ms_client_id';
+    const MS_TENANT_KEY = 'buero5_ms_tenant_id';
+    const MS_DRIVE_KEY = 'buero5_ms_drive_id';
+    const MS_SCOPES = 'Files.ReadWrite User.Read offline_access';
+    const BACKUP_FILE_NAME = 'buero5_cockpit_backup.json';
+    let msAccessToken = null;
+    let msTokenExpiresAt = 0;
+
+    function msRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function msSettings() {
+      const clientId = (document.getElementById('msClientIdInput')?.value || '').trim();
+      const tenant = (document.getElementById('msTenantIdInput')?.value || '').trim() || 'common';
+      const driveId = (document.getElementById('msDriveIdInput')?.value || '').trim();
+      return { clientId, tenant, driveId };
+    }
+
+    function saveMsSettings() {
+      const s = msSettings();
+      try {
+        localStorage.setItem(MS_CLIENT_ID_KEY, s.clientId);
+        localStorage.setItem(MS_TENANT_KEY, s.tenant === 'common' ? '' : s.tenant);
+        localStorage.setItem(MS_DRIVE_KEY, s.driveId);
+      } catch (e) {}
+      return s;
+    }
+
+    function setMsStatus(connected, text) {
+      const badge = document.getElementById('msStatusBadge');
+      const st = document.getElementById('msStatusText');
+      if (badge) {
+        badge.textContent = connected ? 'Verbunden' : 'Nicht verbunden';
+        badge.className = connected
+          ? 'ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+      }
+      if (st && text) st.textContent = text;
+    }
+
+    function b64UrlFromBytes(bytes) {
+      let bin = '';
+      new Uint8Array(bytes).forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function randomUrlSafe(len = 48) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return b64UrlFromBytes(arr).slice(0, len);
+    }
+
+    async function pkceChallenge(verifier) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      return b64UrlFromBytes(digest);
+    }
+
+    // Rückleitung im Popup: Code an das Hauptfenster melden und Popup schließen
+    function handleMicrosoftPopupRedirect() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has('state') || !(params.has('code') || params.has('error'))) return false;
+        if (!window.opener || window.opener === window) return false;
+        window.opener.postMessage({
+          type: 'buero5-ms-auth',
+          code: params.get('code') || '',
+          state: params.get('state') || '',
+          error: params.get('error') || '',
+          errorDescription: params.get('error_description') || ''
+        }, window.location.origin);
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:24px">Microsoft-Anmeldung abgeschlossen. Dieses Fenster schließt sich...</p>';
+        setTimeout(() => window.close(), 300);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function msTokenRequest(tenant, bodyParams) {
+      const res = await fetch('https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(bodyParams).toString()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) {
+        throw new Error(data.error_description || data.error || ('HTTP ' + res.status));
+      }
+      msAccessToken = data.access_token;
+      msTokenExpiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+      if (data.refresh_token) {
+        try { sessionStorage.setItem('buero5_ms_refresh', data.refresh_token); } catch (e) {}
+      }
+    }
+
+    async function connectMicrosoftOneDrive() {
+      const s = saveMsSettings();
+      if (!s.clientId) { showToast('Bitte zuerst deine Microsoft Anwendungs-(Client-)ID eintragen.', 'error'); return; }
+      if (!/^https?:$/.test(window.location.protocol)) { showToast('Microsoft-Anmeldung funktioniert nur über http(s), nicht als lokale Datei.', 'error'); return; }
+      if (!window.crypto?.subtle) { showToast('Sicherer Browser-Kontext (HTTPS) für die Anmeldung erforderlich.', 'error'); return; }
+
+      const verifier = randomUrlSafe(64);
+      const challenge = await pkceChallenge(verifier);
+      const stateParam = randomUrlSafe(24);
+      const authUrl = 'https://login.microsoftonline.com/' + encodeURIComponent(s.tenant) + '/oauth2/v2.0/authorize?' + new URLSearchParams({
+        client_id: s.clientId,
+        response_type: 'code',
+        redirect_uri: msRedirectUri(),
+        response_mode: 'query',
+        scope: MS_SCOPES,
+        state: stateParam,
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        prompt: 'select_account'
+      }).toString();
+
+      const popup = window.open(authUrl, 'buero5MsLogin', 'width=520,height=640');
+      if (!popup) { showToast('Popup wurde blockiert – bitte Popups für diese Seite erlauben.', 'error'); return; }
+      setMsStatus(false, 'Status: Microsoft-Anmeldefenster geöffnet...');
+
+      const cleanup = () => { window.removeEventListener('message', onMsg); clearInterval(closeTimer); };
+      const onMsg = async (ev) => {
+        if (ev.origin !== window.location.origin || !ev.data || ev.data.type !== 'buero5-ms-auth') return;
+        cleanup();
+        if (ev.data.error) { setMsStatus(false, 'Status: Anmeldung abgebrochen (' + ev.data.error + ').'); showToast('Microsoft-Anmeldung fehlgeschlagen: ' + ev.data.error, 'error'); return; }
+        if (ev.data.state !== stateParam) { setMsStatus(false, 'Status: Ungültiger Anmeldestatus (state).'); showToast('Microsoft-Anmeldung: Sicherheitsprüfung fehlgeschlagen.', 'error'); return; }
+        try {
+          await msTokenRequest(s.tenant, {
+            client_id: s.clientId,
+            grant_type: 'authorization_code',
+            code: ev.data.code,
+            redirect_uri: msRedirectUri(),
+            code_verifier: verifier,
+            scope: MS_SCOPES
+          });
+          let who = '';
+          try {
+            const me = await fetch('https://graph.microsoft.com/v1.0/me', { headers: { Authorization: 'Bearer ' + msAccessToken } });
+            if (me.ok) { const j = await me.json(); who = j.userPrincipalName || j.displayName || ''; }
+          } catch (e) {}
+          setMsStatus(true, 'Status: Verbunden mit Microsoft' + (who ? ' (' + who + ')' : '') + '.');
+          showToast('Erfolgreich mit Microsoft OneDrive verbunden!');
+        } catch (e) {
+          setMsStatus(false, 'Status: Token-Abruf fehlgeschlagen – ' + e.message);
+          showToast('Microsoft-Token konnte nicht abgerufen werden. Client-ID, SPA-Plattform und Redirect-URI prüfen.', 'error');
+        }
+      };
+      window.addEventListener('message', onMsg);
+      const closeTimer = setInterval(() => {
+        if (popup.closed) { cleanup(); if (!msAccessToken) setMsStatus(false, 'Status: Anmeldefenster geschlossen, nicht verbunden.'); }
+      }, 800);
+    }
+
+    function disconnectMicrosoftOneDrive() {
+      msAccessToken = null;
+      msTokenExpiresAt = 0;
+      try { sessionStorage.removeItem('buero5_ms_refresh'); } catch (e) {}
+      setMsStatus(false, 'Status: Microsoft-Verbindung getrennt.');
+      showToast('Microsoft-Verbindung getrennt.');
+    }
+
+    async function ensureMsToken() {
+      if (msAccessToken && Date.now() < msTokenExpiresAt - 60000) return true;
+      let refresh = '';
+      try { refresh = sessionStorage.getItem('buero5_ms_refresh') || ''; } catch (e) {}
+      const s = msSettings();
+      if (refresh && s.clientId) {
+        try {
+          await msTokenRequest(s.tenant, { client_id: s.clientId, grant_type: 'refresh_token', refresh_token: refresh, scope: MS_SCOPES });
+          setMsStatus(true, 'Status: Verbunden mit Microsoft.');
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function msBackupUrl(driveId, content) {
+      const base = driveId
+        ? 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(driveId) + '/root:/' + BACKUP_FILE_NAME
+        : 'https://graph.microsoft.com/v1.0/me/drive/root:/' + BACKUP_FILE_NAME;
+      return content ? base + ':/content' : base;
+    }
+
+    async function saveBackupToOneDrive() {
+      if (!(await ensureMsToken())) { showToast('Bitte zuerst mit Microsoft anmelden.', 'error'); return; }
+      const s = saveMsSettings();
+      try {
+        const res = await fetch(msBackupUrl(s.driveId, true), {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer ' + msAccessToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify(state, null, 2)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const st = document.getElementById('msStatusText');
+        if (st) st.textContent = 'Status: Backup ' + BACKUP_FILE_NAME + ' um ' + new Date().toLocaleTimeString('de-DE') + ' gespeichert.';
+        showToast('Cockpit-Stand auf OneDrive gesichert!');
+      } catch (e) {
+        showToast('OneDrive-Speichern fehlgeschlagen (' + e.message + ').', 'error');
+      }
+    }
+
+    async function loadBackupFromOneDrive() {
+      if (!(await ensureMsToken())) { showToast('Bitte zuerst mit Microsoft anmelden.', 'error'); return; }
+      const s = saveMsSettings();
+      try {
+        const res = await fetch(msBackupUrl(s.driveId, true), { headers: { Authorization: 'Bearer ' + msAccessToken } });
+        if (res.status === 404) { showToast('Kein ' + BACKUP_FILE_NAME + ' auf OneDrive gefunden.'); return; }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const loaded = await res.json();
+        confirmApplyLoadedBackup(loaded, 'von OneDrive');
+      } catch (e) {
+        showToast('OneDrive-Laden fehlgeschlagen (' + e.message + ').', 'error');
+      }
+    }
+
+    // =========================================================================
+    // v3: NEXTCLOUD / OWNCLOUD / WEBDAV
+    // =========================================================================
+    const WEBDAV_CFG_KEY = 'buero5_webdav_cfg';
+    let webdavSessionCfg = null;
+
+    function webdavTargetUrl(raw) {
+      let u = String(raw || '').trim();
+      if (!u) return '';
+      if (!/\.json(\?.*)?$/i.test(u)) u = u.replace(/\/+$/, '') + '/' + BACKUP_FILE_NAME;
+      return u;
+    }
+
+    function webdavFolderUrl(fileUrl) {
+      return fileUrl.replace(/[^\/]*$/, '');
+    }
+
+    function readWebdavForm() {
+      return {
+        url: (document.getElementById('webdavUrlInput')?.value || '').trim(),
+        user: (document.getElementById('webdavUserInput')?.value || '').trim(),
+        pass: document.getElementById('webdavPassInput')?.value || '',
+        save: Boolean(document.getElementById('webdavSaveLocalChk')?.checked)
+      };
+    }
+
+    function persistWebdavCfg() {
+      const cfg = readWebdavForm();
+      webdavSessionCfg = cfg;
+      try {
+        if (cfg.save) localStorage.setItem(WEBDAV_CFG_KEY, JSON.stringify(cfg));
+        else localStorage.removeItem(WEBDAV_CFG_KEY);
+        sessionStorage.setItem(WEBDAV_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      return cfg;
+    }
+
+    function restoreWebdavCfg() {
+      let cfg = null;
+      try {
+        const raw = localStorage.getItem(WEBDAV_CFG_KEY) || sessionStorage.getItem(WEBDAV_CFG_KEY);
+        if (raw) cfg = JSON.parse(raw);
+      } catch (e) {}
+      if (!cfg) return;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      set('webdavUrlInput', cfg.url);
+      set('webdavUserInput', cfg.user);
+      set('webdavPassInput', cfg.pass);
+      const chk = document.getElementById('webdavSaveLocalChk');
+      if (chk) chk.checked = Boolean(cfg.save) && Boolean(localStorage.getItem(WEBDAV_CFG_KEY));
+    }
+
+    function webdavAuthHeader(cfg) {
+      const bytes = new TextEncoder().encode(cfg.user + ':' + cfg.pass);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return 'Basic ' + btoa(bin);
+    }
+
+    function setWebdavStatus(text) {
+      const el = document.getElementById('webdavStatusText');
+      if (el) el.textContent = 'Status: ' + text;
+    }
+
+    function webdavPrepare() {
+      const cfg = persistWebdavCfg();
+      const target = webdavTargetUrl(cfg.url);
+      if (!target || !/^https?:\/\//i.test(target)) {
+        setWebdavStatus('Bitte eine gültige WebDAV-Adresse (https://...) eintragen.');
+        showToast('Bitte eine gültige WebDAV-Adresse eintragen.', 'error');
+        return null;
+      }
+      if (window.location.protocol === 'https:' && /^http:\/\//i.test(target)) {
+        setWebdavStatus('Unsichere http-Adresse wird von der HTTPS-Seite blockiert.');
+        showToast('Bitte eine https-WebDAV-Adresse verwenden.', 'error');
+        return null;
+      }
+      return { cfg, target };
+    }
+
+    function webdavNetworkErrorText(e) {
+      return 'Server nicht erreichbar oder Browser-Zugriff durch CORS blockiert (' + (e && e.message ? e.message : 'Netzwerkfehler') + '). Siehe CORS-Hinweis oder „Lokalen Cloud-Sync-Ordner“ nutzen.';
+    }
+
+    async function testWebdavConnection() {
+      const p = webdavPrepare();
+      if (!p) return;
+      setWebdavStatus('Teste Verbindung...');
+      try {
+        const res = await fetch(webdavFolderUrl(p.target), {
+          method: 'PROPFIND',
+          headers: { Authorization: webdavAuthHeader(p.cfg), Depth: '0' }
+        });
+        if (res.status === 207 || res.ok) {
+          setWebdavStatus('Verbindung OK (Ordner erreichbar, HTTP ' + res.status + ').');
+          showToast('WebDAV-Verbindung erfolgreich!');
+        } else if (res.status === 401 || res.status === 403) {
+          setWebdavStatus('Anmeldung abgelehnt (HTTP ' + res.status + ') – Benutzername/App-Passwort prüfen.');
+          showToast('WebDAV: Anmeldung abgelehnt.', 'error');
+        } else if (res.status === 404) {
+          setWebdavStatus('Ordner nicht gefunden (HTTP 404) – WebDAV-Adresse prüfen.');
+          showToast('WebDAV-Ordner nicht gefunden.', 'error');
+        } else {
+          setWebdavStatus('Unerwartete Antwort HTTP ' + res.status + '.');
+        }
+      } catch (e) {
+        setWebdavStatus(webdavNetworkErrorText(e));
+        showToast('WebDAV-Verbindung fehlgeschlagen.', 'error');
+      }
+    }
+
+    async function saveBackupToWebdav() {
+      const p = webdavPrepare();
+      if (!p) return;
+      setWebdavStatus('Lade Backup hoch...');
+      try {
+        const res = await fetch(p.target, {
+          method: 'PUT',
+          headers: { Authorization: webdavAuthHeader(p.cfg), 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify(state, null, 2)
+        });
+        if (res.ok || res.status === 201 || res.status === 204) {
+          setWebdavStatus('Backup hochgeladen (' + BACKUP_FILE_NAME + ', HTTP ' + res.status + ').');
+          showToast('Cockpit-Stand per WebDAV gesichert!');
+        } else if (res.status === 401 || res.status === 403) {
+          setWebdavStatus('Anmeldung abgelehnt (HTTP ' + res.status + ').');
+          showToast('WebDAV: Anmeldung abgelehnt.', 'error');
+        } else {
+          setWebdavStatus('Upload fehlgeschlagen (HTTP ' + res.status + ').');
+          showToast('WebDAV-Upload fehlgeschlagen.', 'error');
+        }
+      } catch (e) {
+        setWebdavStatus(webdavNetworkErrorText(e));
+        showToast('WebDAV-Upload fehlgeschlagen.', 'error');
+      }
+    }
+
+    async function loadBackupFromWebdav() {
+      const p = webdavPrepare();
+      if (!p) return;
+      setWebdavStatus('Lade Backup...');
+      try {
+        const res = await fetch(p.target, { method: 'GET', headers: { Authorization: webdavAuthHeader(p.cfg) }, cache: 'no-store' });
+        if (res.status === 404) { setWebdavStatus('Kein ' + BACKUP_FILE_NAME + ' auf dem Server gefunden.'); showToast('Kein WebDAV-Backup gefunden.'); return; }
+        if (!res.ok) { setWebdavStatus('Laden fehlgeschlagen (HTTP ' + res.status + ').'); showToast('WebDAV-Laden fehlgeschlagen.', 'error'); return; }
+        const txt = await res.text();
+        let loaded;
+        try { loaded = JSON.parse(txt); } catch (e) { setWebdavStatus('Die Datei auf dem Server ist kein gültiges JSON-Backup.'); showToast('Ungültige JSON-Backupdatei.', 'error'); return; }
+        setWebdavStatus('Backup vom Server geladen – bitte Wiederherstellung bestätigen.');
+        confirmApplyLoadedBackup(loaded, 'per WebDAV');
+      } catch (e) {
+        setWebdavStatus(webdavNetworkErrorText(e));
+        showToast('WebDAV-Laden fehlgeschlagen.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // v3: LOKALER CLOUD-SYNC-ORDNER (File System Access API)
+    // =========================================================================
+    const LOCAL_DIR_IDB_KEY = 'local_sync_dir_handle';
+    let localSyncDirHandle = null;
+
+    function setLocalFolderStatus(text) {
+      const el = document.getElementById('localFolderStatusText');
+      if (el) el.textContent = 'Status: ' + text;
+    }
+
+    function idbKeyval(mode, fn) {
+      return openFilesDb().then(db => new Promise((resolve) => {
+        if (!db) { resolve(null); return; }
+        try {
+          const tx = db.transaction(IDB_STORE, mode);
+          const req = fn(tx.objectStore(IDB_STORE));
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      })).catch(() => null);
+    }
+
+    async function restoreLocalSyncFolder() {
+      const nameEl = document.getElementById('localFolderName');
+      if (!window.showDirectoryPicker) {
+        if (nameEl) nameEl.textContent = 'Nicht unterstützt';
+        setLocalFolderStatus('Dieser Browser unterstützt die Ordnerauswahl nicht (File System Access API fehlt, z. B. Firefox/Safari/Handy). Nutze stattdessen das lokale JSON-Backup („Backup“ / „Laden“).');
+        return;
+      }
+      const saved = await idbKeyval('readonly', store => store.get(LOCAL_DIR_IDB_KEY));
+      if (saved && saved.handle) {
+        localSyncDirHandle = saved.handle;
+        if (nameEl) nameEl.textContent = 'Ordner: ' + (localSyncDirHandle.name || 'gewählt') + ' (Freigabe wird beim Speichern/Laden geprüft)';
+        setLocalFolderStatus('Zuletzt gewählter Ordner gemerkt.');
+      }
+    }
+
+    async function ensureLocalFolderPermission(mode) {
+      if (!localSyncDirHandle) return false;
+      try {
+        const opts = { mode };
+        if ((await localSyncDirHandle.queryPermission(opts)) === 'granted') return true;
+        return (await localSyncDirHandle.requestPermission(opts)) === 'granted';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function chooseLocalSyncFolder() {
+      if (!window.showDirectoryPicker) {
+        showToast('Ordnerauswahl wird von diesem Browser nicht unterstützt – bitte lokales JSON-Backup nutzen.', 'error');
+        setLocalFolderStatus('File System Access API nicht verfügbar. Nutze „Backup“ (Download) und „Laden“.');
+        return;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite', id: 'buero5-sync' });
+        localSyncDirHandle = handle;
+        await idbKeyval('readwrite', store => store.put({ id: LOCAL_DIR_IDB_KEY, handle }));
+        const nameEl = document.getElementById('localFolderName');
+        if (nameEl) nameEl.textContent = 'Ordner: ' + (handle.name || 'gewählt');
+        setLocalFolderStatus('Ordner gewählt. Jetzt „Backup in Sync-Ordner speichern“ oder „laden“ nutzen.');
+        showToast('Sync-Ordner „' + (handle.name || '') + '“ gewählt.');
+      } catch (e) {
+        if (e && e.name !== 'AbortError') showToast('Ordnerauswahl fehlgeschlagen.', 'error');
+      }
+    }
+
+    async function saveBackupToLocalFolder() {
+      if (!window.showDirectoryPicker) { showToast('Nicht unterstützt – lade das JSON-Backup stattdessen herunter.', 'error'); exportHubBackup(); return; }
+      if (!localSyncDirHandle) { showToast('Bitte zuerst einen Sync-Ordner wählen.', 'error'); return; }
+      if (!(await ensureLocalFolderPermission('readwrite'))) { showToast('Kein Schreibzugriff auf den Ordner freigegeben.', 'error'); return; }
+      try {
+        const fh = await localSyncDirHandle.getFileHandle(BACKUP_FILE_NAME, { create: true });
+        const w = await fh.createWritable();
+        await w.write(JSON.stringify(state, null, 2));
+        await w.close();
+        setLocalFolderStatus('Backup in „' + localSyncDirHandle.name + '“ gespeichert (' + new Date().toLocaleTimeString('de-DE') + ').');
+        showToast('Backup im Sync-Ordner gespeichert!');
+      } catch (e) {
+        setLocalFolderStatus('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e));
+        showToast('Speichern im Sync-Ordner fehlgeschlagen.', 'error');
+      }
+    }
+
+    async function loadBackupFromLocalFolder() {
+      if (!window.showDirectoryPicker) { showToast('Nicht unterstützt – nutze „Laden“ für eine lokale JSON-Datei.', 'error'); return; }
+      if (!localSyncDirHandle) { showToast('Bitte zuerst einen Sync-Ordner wählen.', 'error'); return; }
+      if (!(await ensureLocalFolderPermission('read'))) { showToast('Kein Lesezugriff auf den Ordner freigegeben.', 'error'); return; }
+      try {
+        const fh = await localSyncDirHandle.getFileHandle(BACKUP_FILE_NAME);
+        const file = await fh.getFile();
+        const loaded = JSON.parse(await file.text());
+        setLocalFolderStatus('Backup aus „' + localSyncDirHandle.name + '“ gelesen – bitte Wiederherstellung bestätigen.');
+        confirmApplyLoadedBackup(loaded, 'aus dem Sync-Ordner');
+      } catch (e) {
+        if (e && e.name === 'NotFoundError') { setLocalFolderStatus('Kein ' + BACKUP_FILE_NAME + ' in diesem Ordner gefunden.'); showToast('Kein Backup im Sync-Ordner gefunden.'); return; }
+        setLocalFolderStatus('Laden fehlgeschlagen: ' + (e && e.message ? e.message : e));
+        showToast('Laden aus dem Sync-Ordner fehlgeschlagen.', 'error');
+      }
+    }
+
+
+    // =========================================================================
+    // v3: DATEV-EXPORT – DUBLETTENSCHUTZ, BERATER/MANDANT-WARNUNG, BUCHUNGSTEXT
+    // =========================================================================
+    function isBankBookingRow(b) {
+      return b.status === 'Kontoauszug';
+    }
+
+    function bookingAmountCents(b) {
+      return Math.round(Math.abs(Number(b.gross) || 0) * 100);
+    }
+
+    function bookingDayNumber(b) {
+      const m = String(b.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+    }
+
+    function normDocNum(v) {
+      const s = String(v || '').trim();
+      if (!s || s === '–' || s === '-') return '';
+      return s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    // Liefert die Buchungen für den DATEV-Export ohne Dubletten.
+    // 1) Gleiche Quelle doppelt importiert (gleicher Status, Richtung, Betrag, Datum, Beleg-Nr./Partner) -> nur einmal.
+    // 2) Kontoauszug + Rechnung zum selben Vorgang (gleicher Betrag, gleiche Richtung, Datumsnähe <= 45 Tage
+    //    oder Rechnungsnummer im Verwendungszweck) -> Kontoauszug bleibt (wie EÜR-Basis „Kontoauszug“), Rechnung wird übersprungen.
+    function dedupeDatevExportBookings(bookings, proximityDays = 45) {
+      const valid = bookings.filter(b => Math.abs(Number(b.gross) || 0) > 0);
+      const skippedIds = new Set();
+      let dupSameSource = 0, dupBankVsDoc = 0;
+
+      const seen = new Set();
+      valid.forEach(b => {
+        const doc = normDocNum(b.docnum);
+        const key = [b.status || '', b.direction || '', bookingAmountCents(b), b.date || '', doc || String(b.partner || '').trim().toLowerCase()].join('|');
+        if (seen.has(key)) { skippedIds.add(b.id); dupSameSource++; }
+        else seen.add(key);
+      });
+
+      const banks = valid.filter(b => isBankBookingRow(b) && !skippedIds.has(b.id));
+      const docs = valid.filter(b => !isBankBookingRow(b) && !skippedIds.has(b.id));
+      const usedBank = new Set();
+      docs.forEach(d => {
+        let best = null, bestDist = Infinity;
+        banks.forEach(bk => {
+          if (usedBank.has(bk.id)) return;
+          if ((bk.direction || '') !== (d.direction || '')) return;
+          if (bookingAmountCents(bk) !== bookingAmountCents(d)) return;
+          const dn = normDocNum(d.docnum);
+          const hay = (String(bk.partner || '') + ' ' + String(bk.text || '') + ' ' + String(bk.docnum || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+          const docMentioned = dn.length >= 3 && hay.includes(dn);
+          const db = bookingDayNumber(bk), dd = bookingDayNumber(d);
+          const dist = (db == null || dd == null) ? 0 : Math.abs(db - dd);
+          if (!docMentioned && dist > proximityDays) return;
+          if (dist < bestDist) { best = bk; bestDist = dist; }
+        });
+        if (best) {
+          usedBank.add(best.id);
+          skippedIds.add(d.id);
+          dupBankVsDoc++;
+        }
+      });
+
+      return {
+        kept: valid.filter(b => !skippedIds.has(b.id)),
+        skipped: skippedIds.size,
+        dupSameSource,
+        dupBankVsDoc
+      };
+    }
+
+    // Sauberer Buchungstext: einzeilig, Partner nur einmal, kein roher PDF-Auszug, max. 60 Zeichen (DATEV-Feldlänge)
+    function buildDatevBuchungstext(b) {
+      const oneLine = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const rawText = String(b.text || '');
+      const partner = oneLine(b.partner);
+      const doc = String(b.docnum || '').trim();
+      const hasDoc = doc && doc !== '–' && doc !== '-';
+      // Beleg-Uploads (PDF/Foto) speichern als Text den Anfang des Dokuments -> nur Partner + Belegart + Beleg-Nr.
+      const isDocDump = /\|/.test(rawText) || /[\r\n]/.test(rawText) || /^(?:Foto|Scan) gespeichert/i.test(rawText.trim());
+      let combined;
+      if (isDocDump) {
+        const kind = b.status === 'Ausgangsrechn.' ? 'Ausgangsrechnung' : (b.status === 'Eingangsrechn.' ? 'Eingangsrechnung' : 'Beleg');
+        combined = [partner, kind + (hasDoc ? ' ' + doc : '')].filter(Boolean).join(' ');
+      } else {
+        let text = oneLine(rawText);
+        const esc = (x) => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/[{}]/g, '\\$&');
+        if (!partner) combined = text;
+        else if (!text) combined = partner;
+        else {
+          text = text.replace(new RegExp(esc(partner), 'ig'), ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—:,;.]+/, '').trim();
+          combined = text ? partner + ' ' + text : partner;
+        }
+        if (hasDoc && !combined.toLowerCase().includes(doc.toLowerCase()) && (combined.length + doc.length + 4) <= 60) {
+          combined += ' Nr. ' + doc;
+        }
+      }
+      combined = combined.replace(/"/g, "'").replace(/;/g, ',').replace(/\s+/g, ' ').trim();
+      if (combined.length > 60) combined = combined.slice(0, 60).trim();
+      return combined;
+    }
+
+    function closeDatevMandantWarn() {
+      document.getElementById('datevMandantWarnModal')?.classList.add('hidden');
+    }
+    function openMandantFromDatevWarn() {
+      closeDatevMandantWarn();
+      openMandantModal();
+      setTimeout(() => document.getElementById('mdDatevBerater')?.focus(), 150);
+    }
+    function exportDatevWithEmptyMandant() {
+      closeDatevMandantWarn();
+      downloadDatevExtfCsv({ allowEmptyMandant: true });
+    }
+
+    // =========================================================================
+    // v3: SEPA – EMPFÄNGERNAME & ZEICHENSATZ
+    // =========================================================================
+    // EPC-/SEPA-Zeichensatz: a-z A-Z 0-9 / - ? : ( ) . , ' + und Leerzeichen
+    function sanitizeSepaText(input, maxLen) {
+      let s = String(input || '');
+      s = s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+           .replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue')
+           .replace(/ß/g, 'ss')
+           .replace(/[–—−]/g, '-')
+           .replace(/[‘’`´]/g, "'")
+           .replace(/[“”„]/g, ' ')
+           .replace(/&/g, '+');
+      try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+      s = s.replace(/[^A-Za-z0-9 /\-?:().,'+]/g, ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+      return s.slice(0, maxLen).trim();
+    }
+
+    // Empfängername für SEPA: eigenes Feld, sonst aus Titel „Partner – Rechnungsnr.“ bzw. „Partner (Nr.)“
+    function getSepaRecipientName(m) {
+      if (m && m.recipient && String(m.recipient).trim()) return String(m.recipient).trim();
+      let t = String((m && m.title) || '').trim();
+      t = t.split(/\s+[–—]\s+|\s+-\s+/)[0];
+      t = t.replace(/\s*\([^)]*\)\s*$/, '');
+      t = t.replace(/\s+(?:rechnung|re\.?|rg\.?|invoice)\s*(?:nr\.?|nummer)?\s*[:#]?\s*[A-Z0-9][A-Z0-9\/_.-]*\s*$/i, '');
+      return t.trim() || String((m && m.title) || '').trim();
+    }
+
+    function deriveRecipientFromTitle(title) {
+      return getSepaRecipientName({ title });
+    }
+
+    // =========================================================================
+    // v3: MODUL 4 – PDF-POSITIONSZEILEN ERKENNEN
+    // =========================================================================
+    const DN_SUMMARY_RE = /^\s*(?:zwischensumme|summe|netto(?:betrag|summe)?|brutto(?:betrag|summe)?|mwst|mw\.st|ust|u\.st|mehrwertsteuer|umsatzsteuer|gesamt(?:betrag|summe|preis)?|endbetrag|rechnungsbetrag|zahlbetrag|zu\s+zahlen|zahlbar|übertrag|uebertrag|zzgl|zuzüglich|zuzueglich|skonto|rabatt|nachlass|bereits\s+gezahlt|anzahlung)\b/i;
+
+    function isDnSummaryLine(line) {
+      const s = String(line || '').replace(/^[\s*:_-]+/, '');
+      if (DN_SUMMARY_RE.test(s)) return true;
+      if (/^\s*(?:betrag|total)\b/i.test(s)) return true;
+      return false;
+    }
+
+    function isDnHeaderLine(line) {
+      const s = String(line || '');
+      return /\b(?:art\.?-?\s*nr|artikel-?nr|bezeichnung)\b/i.test(s) && !/\d,\d{2}/.test(s);
+    }
+
+    function dnLooksLikeArticleNo(tok) {
+      if (!tok) return false;
+      if (!/^[A-Z0-9][A-Z0-9._\/-]{2,24}$/i.test(tok)) return false;
+      if (!/\d/.test(tok)) return false;
+      if (/^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(tok)) return false;
+      if (/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(tok)) return false;
+      if (/^(?:DE|AT|CH)\d{2}/i.test(tok) && tok.length > 14) return false;
+      return true;
+    }
+
+    // Liefert Artikel aus einer PDF-Textzeile oder null
+    function parseDnPdfLine(rawLine) {
+      let line = String(rawLine || '').replace(/\s+/g, ' ').trim();
+      if (!line || isDnSummaryLine(line) || isDnHeaderLine(line)) return null;
+      if (/^(?:rechnungs?(?:-?nr|nummer|datum)|datum|kunden-?nr|lieferdatum|seite|iban|bic|bankverbindung|telefon|tel\.|ust-?id)\b/i.test(line)) return null;
+
+      // Positionsnummer entfernen: "Pos. 1", "Pos 1", "Position 1:", "1", "010", "1."
+      const posPrefixed = line.match(/^(?:pos(?:ition)?\.?\s*(?:nr\.?)?\s*[:.]?\s*)\d{1,4}[.):]?\s+(.*)$/i);
+      if (posPrefixed) {
+        line = posPrefixed[1];
+      } else {
+        const m = line.match(/^(\d{1,4})([.)]?)\s+(\S+)\s+(.*)$/);
+        if (m) {
+          const posTok = m[1], next = m[3];
+          const nextIsArticle = dnLooksLikeArticleNo(next) && next !== posTok && (/[A-Z]/i.test(next) || next.length > posTok.length || /^0\d/.test(posTok) || m[2] === '.');
+          if (nextIsArticle) line = next + ' ' + m[4];
+        }
+      }
+
+      const parts = line.split(' ');
+      const artnr = parts[0];
+      if (!dnLooksLikeArticleNo(artnr)) return null;
+      const rest = parts.slice(1).join(' ');
+      if (!rest) return null;
+      if (isDnSummaryLine(rest)) return null;
+
+      const amounts = [...rest.matchAll(/\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g)].map(x => x[0]);
+      if (!amounts.length) return null;
+
+      const descTokens = [];
+      for (const tk of rest.split(' ')) {
+        if (/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(tk) || /^\d+(?:[.,]\d+)?$/.test(tk) || /^(?:stk|stück|stck|st|m|lfm|m2|m²|qm|kg|l|paar|satz|psch|€|eur)$/i.test(tk)) break;
+        descTokens.push(tk);
+      }
+      let desc = descTokens.join(' ').replace(/[€]/g, '').trim();
+      if (!desc || desc.length < 3 || !/[A-Za-zÄÖÜäöüß]{2,}/.test(desc)) return null;
+      if (/summe|mwst|\bust\b|übertrag|gesamt|netto|brutto/i.test(desc)) return null;
+
+      // Einzelpreis: bei >= 2 Beträgen vorletzter (letzter = Gesamtpreis), sonst der einzige Betrag
+      const unit = amounts.length >= 2 ? amounts[amounts.length - 2] : amounts[0];
+      return { artnr, text1: desc, ek: parseGermanMoney(unit) };
+    }
+
+
     // BACKUP, NEUTRALE MUSTER-DATEN & ALLGEMEINE HILFSFUNKTIONEN
     // =========================================================================
     function exportHubBackup() {
