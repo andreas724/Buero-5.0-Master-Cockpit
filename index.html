@@ -108,7 +108,7 @@
 
         <button type="button" onclick="switchAppModule('mail')" id="nav-mail" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center justify-center gap-1.5 whitespace-nowrap transition cursor-pointer">
           <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i>
-          <span class="truncate">2. Post &amp; SEPA</span>
+          <span class="truncate">2. Posteingang & Schutzschild</span>
           <span class="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-mono" id="badge-mail">0</span>
         </button>
 
@@ -608,13 +608,13 @@
     </section>
   </main>
 
-  <!-- MODUL 2: POSTEINGANG & SCHUTZSCHILD (INKL. PDF.JS/OCR, INDEXEDDB & SEPA PAIN.001.001.09) -->
+  <!-- MODUL 2: POSTEINGANG, BELEGVERWALTUNG & AUFGABEN (SEPA als Zusatzfunktion) -->
   <main id="module-mail" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Posteingang, Beleg-Tresor &amp; SEPA-Überweisung</h2>
-          <p class="text-xs text-slate-500">Liest PDF-Text &amp; Fotos automatisch aus (IBAN, Betrag, Frist) und speichert Original-Belege dauerhaft (IndexedDB &ndash; überlebt Browser-Reloads!)</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Posteingang & Schutzschild</h2>
+          <p class="text-xs text-slate-500">Zeigt alle eingehenden Briefe und Belege. Zu jedem Schreiben gibt es einen Reaktionsvorschlag und einen Antwortentwurf. Erledigte Post wandert aus dem Fach, Originaldateien werden in der Monatsordner-Struktur abgelegt.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="pushAllMailToPrio()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
@@ -640,7 +640,7 @@
             </select>
             <button type="button" onclick="downloadSepaXml()" class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
               <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
-              <span>SEPA-XML (<span id="sepaCount">0</span>)</span>
+              <span>SEPA erstellen (<span id="sepaCount">0</span>)</span>
             </button>
           </div>
         </div>
@@ -676,7 +676,7 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
         <span>Erkannte Briefe &amp; Zahlungsfristen <button type="button" onclick="openMandantModal()" id="mailMandantIbanHint" class="ml-1 text-[11px] text-blue-600 hover:underline font-medium cursor-pointer">(Eigene Bankverbindung prüfen)</button></span>
-        <span class="font-mono font-bold text-slate-900" id="mailOpenSum">Offene Forderungen: 0,00 &euro;</span>
+        <span class="font-mono font-bold text-slate-900" id="mailOpenSum">Offene Posten: 0,00 &euro;</span>
       </div>
 
       <div id="mailListContainer" class="divide-y divide-slate-200"></div>
@@ -1818,8 +1818,23 @@
           return parsed;
         }
       }
+      // Final fallback
+      return emptyResult;
 
       // Falls Bild/Foto oder gescanntes Bild-PDF: Gemini Vision nutzen (falls lokaler Key hinterlegt)
+      // Immer ein brauchbares Objekt zurückgeben, damit die UI nicht leer bleibt
+      const emptyResult = {
+        partner: file.name.replace(/\.[^.]+$/, ''),
+        docnum: '',
+        gross: 0,
+        vatRate: 19,
+        date: getLocalIsoDate(),
+        due: getLocalIsoDate(),
+        iban: '',
+        excerpt: 'Kein Text erkannt – bitte Betrag und Partner manuell prüfen.',
+        method: 'Fallback'
+      };
+
       if ((isImg || isPdf) && getLocalGeminiKey()) {
         try {
           const b64 = await fileToBase64(file);
@@ -2888,17 +2903,24 @@
               addedCount++;
             });
           } else {
-            const doc = await analyzeUploadedDocument(f);
+            let doc;
+            try {
+              doc = await analyzeUploadedDocument(f);
+            } catch (e) {
+              console.error('Analyse-Fehler', f.name, e);
+              doc = { partner: f.name, gross: 0, excerpt: 'Analyse fehlgeschlagen – bitte manuell prüfen', method: 'Fehler', date: getLocalIsoDate(), due: getLocalIsoDate() };
+            }
+            if (!doc) doc = { partner: f.name, gross: 0, excerpt: 'Kein Ergebnis', method: 'Leer' };
             state.prioTasks.unshift({
               id: crypto.randomUUID(),
-              title: `${doc.partner}${doc.docnum ? ' (' + doc.docnum + ')' : ''}`,
-              reason: doc.excerpt || '',
+              title: `${doc.partner || f.name}${doc.docnum ? ' (' + doc.docnum + ')' : ''}`,
+              reason: doc.excerpt || 'Bitte prüfen',
               category,
               level: category === 'PAYMENT' ? 'CRITICAL' : 'HIGH',
               score: category === 'PAYMENT' ? 94 : 86,
-              amount: doc.gross,
-              due: doc.due || doc.date,
-              source: `${doc.method} (${f.name})`,
+              amount: Number(doc.gross) || 0,
+              due: doc.due || doc.date || getLocalIsoDate(),
+              source: `${doc.method || 'Analyse'} (${f.name})`,
               done: false
             });
             addedCount++;
@@ -2950,7 +2972,7 @@
     function removePrioTask(id) { state.prioTasks = state.prioTasks.filter(x => x.id !== id); saveHubState(); renderPrioModule(); }
 
     // =========================================================================
-    // MODUL 2: POSTEINGANG, BELEG-TRESOR (INDEXEDDB) & SEPA PAIN.001.001.09
+    // MODUL 2: POSTEINGANG, BELEGVERWALTUNG & AUFGABEN (SEPA optional)
     // =========================================================================
     function renderMailModule() {
       const container = document.getElementById('mailListContainer');
@@ -2965,7 +2987,7 @@
 
       if (badge) badge.textContent = state.mailItems.filter(m => !m.done).length;
       if (sepaCountEl) sepaCountEl.textContent = validSepaPayable.length;
-      if (sumEl) sumEl.textContent = `Offene Forderungen: ${formatEuro(totalOpen)}`;
+      if (sumEl) sumEl.textContent = `Offene Posten: ${formatEuro(totalOpen)}`;
       applyMandantToUi();
       if (!container || !emptyEl) return;
       if (!state.mailItems.length) { container.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
@@ -3160,8 +3182,15 @@
         for (const f of files) {
           const id = crypto.randomUUID();
           await saveFileToIndexedDb(id, f);
-          const parsed = await analyzeUploadedDocument(f);
-          const displayTitle = parsed.docnum ? `${parsed.partner} – ${parsed.docnum}` : parsed.partner;
+          let parsed;
+          try {
+            parsed = await analyzeUploadedDocument(f);
+          } catch (e) {
+            console.error('Mail-Analyse-Fehler', f.name, e);
+            parsed = { partner: f.name, gross: 0, excerpt: 'Analyse fehlgeschlagen', method: 'Fehler', iban: '', due: getLocalIsoDate(), date: getLocalIsoDate() };
+          }
+          if (!parsed) parsed = { partner: f.name, gross: 0, excerpt: 'Kein Ergebnis', method: 'Leer' };
+          const displayTitle = parsed.docnum ? `${parsed.partner || f.name} – ${parsed.docnum}` : (parsed.partner || f.name);
           state.mailItems.unshift({
             id,
             title: displayTitle,
