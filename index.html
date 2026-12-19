@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Büro 5.0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Büro 5.0 – Master-Cockpit &amp; Google Workspace Hub</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +32,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- KOMPAKTE TOP MASTER-NAVIGATION (Handy-schlank & alle 5 Tabs auf 1280px sichtbar) -->
+  <!-- KOMPAKTE TOP MASTER-NAVIGATION (Handy-schlank & alle Tabs inkl. Neuberechnung sichtbar) -->
   <header class="bg-slate-950 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -87,7 +90,7 @@
         </div>
       </div>
 
-      <!-- Einklappbare Werkzeugleiste für Mobilgeräte (spart Platz auf dem Handy-Screen) -->
+      <!-- Einklappbare Werkzeugleiste für Mobilgeräte -->
       <div id="mobileToolsDrawer" class="hidden md:hidden grid grid-cols-4 gap-1.5 pt-1 border-t border-slate-800 text-[11px]">
         <button type="button" onclick="openMandantModal(); toggleMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-200 font-semibold text-center">Mandant</button>
         <button type="button" onclick="exportHubBackup(); toggleMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-slate-800 text-emerald-300 font-semibold text-center">Backup</button>
@@ -98,8 +101,8 @@
         <button type="button" onclick="openResetDataModal(); toggleMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-rose-950 text-rose-300 font-semibold text-center">Reset</button>
       </div>
 
-      <!-- 5 MODULE: Auf Desktop (>=1024px) exakt 5-spaltig ohne Abschneiden, mobil schlank scrollbar -->
-      <nav class="flex lg:grid lg:grid-cols-5 items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
+      <!-- 5 MODULE + NEUBERECHNUNG: Auf Desktop einzeilig, mobil schlank scrollbar -->
+      <nav class="flex lg:grid lg:grid-cols-6 items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
         <button type="button" onclick="switchAppModule('prio')" id="nav-prio" class="app-tab-active px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition cursor-pointer">
           <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
           <span class="truncate">1. Prioritäten-Radar</span>
@@ -108,7 +111,7 @@
 
         <button type="button" onclick="switchAppModule('mail')" id="nav-mail" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 flex items-center justify-center gap-1.5 whitespace-nowrap transition cursor-pointer">
           <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i>
-          <span class="truncate">2. Posteingang & Schutzschild</span>
+          <span class="truncate">2. Post &amp; Schutzschild</span>
           <span class="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-mono" id="badge-mail">0</span>
         </button>
 
@@ -129,9 +132,10 @@
           <span class="truncate">5. Mail-Client</span>
           <span class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-mono" id="badge-email">0</span>
         </button>
+
         <button type="button" onclick="recalculateAll()" title="Summen und Listen neu berechnen" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 flex items-center justify-center gap-1 whitespace-nowrap transition cursor-pointer">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Neuberechnung</span>
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Neuberechnung</span>
         </button>
       </nav>
     </div>
@@ -300,7 +304,7 @@
     </div>
   </div>
 
-  <!-- GOOGLE WORKSPACE & KI-SCHLÜSSEL MODAL -->
+  <!-- CLOUD, GOOGLE WORKSPACE & KI-SCHLÜSSEL MODAL -->
   <div id="googleWorkspaceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto custom-scrollbar border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -381,6 +385,7 @@
           </div>
           <p id="gwsSyncStatusText" class="text-[11px] text-slate-500">Status: Noch nicht mit Google OAuth verbunden.</p>
         </div>
+
         <!-- WEITERE CLOUD-SYSTEME (v3) -->
         <div class="border-t border-slate-200 pt-3 space-y-3" id="cloudBackupSection">
           <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -613,8 +618,8 @@
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Posteingang & Schutzschild</h2>
-          <p class="text-xs text-slate-500">Zeigt alle eingehenden Briefe und Belege. Zu jedem Schreiben gibt es einen Reaktionsvorschlag und einen Antwortentwurf. Erledigte Post wandert aus dem Fach, Originaldateien werden in der Monatsordner-Struktur abgelegt.</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Posteingang &amp; Schutzschild</h2>
+          <p class="text-xs text-slate-500">Zeigt alle eingehenden Briefe und Belege. Zu jedem Schreiben gibt es einen Reaktionsvorschlag und einen Antwortentwurf. Erledigte Post wandert aus dem Fach, Originaldateien werden dauerhaft (IndexedDB) und in Monatsordnern abgelegt.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="pushAllMailToPrio()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
@@ -818,22 +823,31 @@
 
     <!-- ECHTE DATEI-UPLOAD-KARTEN (BANK-CSV PARSER + PDF.JS + GEMINI VISION) -->
     <section class="space-y-3">
-      <label class="w-full bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-[0.99] text-white rounded-2xl p-4 flex items-center justify-center gap-3 text-left cursor-pointer shadow-md transition">
-        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-          <i data-lucide="camera" class="w-6 h-6 text-white"></i>
-        </div>
-        <div>
-          <div class="text-sm font-extrabold leading-tight">Beleg / Tankquittung fotografieren</div>
-          <div class="text-[11px] text-blue-100 mt-0.5">Liest Betrag, Datum, USt-Satz &amp; Händler per KI-OCR aus</div>
-        </div>
-        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDatevUpload(event, 'EXPENSE')" />
-      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <label class="sm:col-span-8 bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-[0.99] text-white rounded-2xl p-4 flex items-center justify-center gap-3 text-left cursor-pointer shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="camera" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold leading-tight">Beleg / Tankquittung fotografieren</div>
+            <div class="text-[11px] text-blue-100 mt-0.5">Liest Betrag, Datum, USt-Satz &amp; Händler per KI-OCR aus</div>
+          </div>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDatevUpload(event, 'EXPENSE')" />
+        </label>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" onclick="showMissingReceipts()" class="sm:col-span-4 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 rounded-2xl p-4 flex items-center justify-center gap-2.5 text-left cursor-pointer shadow-sm transition">
+          <i data-lucide="file-search" class="w-6 h-6 text-amber-600 shrink-0"></i>
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold leading-tight">Fehlende Belege prüfen</div>
+            <div class="text-[11px] text-amber-800 mt-0.5">Gleicht Kontoauszug mit Belegen ab</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
           <i data-lucide="landmark" class="w-6 h-6 text-blue-600 mb-1.5"></i>
           <span class="text-xs font-bold text-slate-800 leading-snug">1. Kontoauszug</span>
-          
           <span class="text-[10px] text-slate-500 mt-0.5">Sparkasse / VR CSV &amp; PDF</span>
           <input type="file" multiple accept=".csv,.txt,.pdf,image/*" class="hidden" onchange="handleDatevUpload(event, 'BANK')" />
         </label>
@@ -848,7 +862,7 @@
         <label class="bg-white rounded-2xl border-2 border-dashed border-amber-400 hover:border-amber-600 bg-amber-50/40 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
           <i data-lucide="folder-open" class="w-6 h-6 text-amber-700 mb-1.5"></i>
           <span class="text-xs font-bold text-slate-900 leading-snug">2b. Ganzer Ordner</span>
-          <span class="text-[10px] text-slate-600 mt-0.5">Liest alle PDFs im Ordner</span>
+          <span class="text-[10px] text-slate-600 mt-0.5">Alle Eingangs-PDFs</span>
           <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleDatevFolderUpload(event, 'EXPENSE')" />
         </label>
 
@@ -859,15 +873,14 @@
           <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handleDatevUpload(event, 'INCOME')" />
         </label>
 
-        <label class="bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+        <label class="col-span-2 lg:col-span-1 bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
           <i data-lucide="folder-open" class="w-6 h-6 text-emerald-700 mb-1.5"></i>
           <span class="text-xs font-bold text-slate-900 leading-snug">3b. Jahresordner</span>
-          <span class="text-[10px] text-slate-600 mt-0.5">Alle PDFs aus dem Ordner</span>
+          <span class="text-[10px] text-slate-600 mt-0.5">Alle Ausgangs-PDFs</span>
           <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleDatevFolderUpload(event, 'INCOME')" />
         </label>
       </div>
 
-      <div class="flex justify-end"><button type="button" onclick="showMissingReceipts()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-bold">Fehlende Belege prüfen</button></div>
       <!-- Schnellerfassung einer manuellen Buchung inkl. USt-Auswahl -->
       <form onsubmit="addManualBooking(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
         <input type="date" id="mbDate" required class="col-span-1 sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
@@ -883,7 +896,7 @@
           <option value="0">0%</option>
         </select>
         <input type="text" id="mbKonto" placeholder="Konto (3400)" class="col-span-1 sm:col-span-1 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono" />
-        <button type="submit" class="col-span-1 sm:col-span-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-1.5 cursor-pointer">+ Buchen</button>
+        <button type="submit" class="col-span-2 sm:col-span-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-1.5 cursor-pointer">+ Buchen</button>
       </form>
     </section>
 
@@ -1279,7 +1292,7 @@
 
   <script>
     // =========================================================================
-    // KONSTANTEN, PDF.JS WORKER, LOKALE ZEITZONE & IBAN-MODULO-97 PRÜFUNG
+    // KONSTANTEN, CLOUD-KEYS, PDF.JS WORKER, LOKALE ZEITZONE & IBAN-PRÜFUNG
     // =========================================================================
     const HUB_STORAGE_KEY = 'buero5_master_cockpit_state_v2';
     const GWS_CLIENT_ID_KEY = 'buero5_google_client_id';
@@ -1287,6 +1300,20 @@
     const IDB_NAME = 'buero5_files_db_v1';
     const IDB_STORE = 'files';
     const GWS_SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly';
+
+    // Cloud-Backup-Konstanten (vorab initialisiert gegen jegliche Reihenfolge-Konflikte)
+    const MS_CLIENT_ID_KEY = 'buero5_ms_client_id';
+    const MS_TENANT_KEY = 'buero5_ms_tenant_id';
+    const MS_DRIVE_KEY = 'buero5_ms_drive_id';
+    const MS_SCOPES = 'Files.ReadWrite User.Read offline_access';
+    const BACKUP_FILE_NAME = 'buero5_cockpit_backup.json';
+    const WEBDAV_CFG_KEY = 'buero5_webdav_cfg';
+    const LOCAL_DIR_IDB_KEY = 'local_sync_dir_handle';
+
+    let msAccessToken = null;
+    let msTokenExpiresAt = 0;
+    let webdavSessionCfg = null;
+    let localSyncDirHandle = null;
 
     if (window.pdfjsLib) {
       try {
@@ -1465,7 +1492,7 @@
     }
 
     // =========================================================================
-    // INITIALISIERUNG
+    // INITIALISIERUNG & SERVICE WORKER (PWA)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       if (handleMicrosoftPopupRedirect()) return;
@@ -1499,7 +1526,6 @@
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed, mandant: { ...DEFAULT_MANDANT, ...(parsed.mandant || {}) } };
         }
-        // Stelle sicher, dass ältere Buchungen ein ID- und vatRate-Feld haben
         state.datevBookings = (state.datevBookings || []).map(b => ({
           id: b.id || crypto.randomUUID(),
           vatRate: b.vatRate !== undefined ? Number(b.vatRate) : (isVatFreeBooking(b) ? 0 : 19),
@@ -1526,6 +1552,10 @@
       renderDatanormModule();
       renderEmailModule();
       switchAppModule(state.activeTab || 'prio');
+
+      if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     });
 
     function toggleMobileToolsMenu() {
@@ -1609,7 +1639,6 @@
       return raw ? JSON.parse(raw) : null;
     }
 
-    
     async function extractBankTransactionsFromPdf(file) {
       if (!getLocalGeminiKey()) return null;
       try {
@@ -1724,7 +1753,6 @@ Datei: ${file.name}`;
       const s = String(raw || '').trim();
       if (!s) return 0;
       const neg = /^-/.test(s) || /-$/.test(s);
-      // 1.234,56 oder 1234,56 oder 1234.56
       let cleaned = s.replace(/[^\d,.-]/g, '').replace(/-$/, '');
       if (cleaned.includes(',') && cleaned.includes('.')) {
         if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
@@ -1740,42 +1768,53 @@ Datei: ${file.name}`;
       return neg ? -Math.abs(val) : val;
     }
 
-    // Intelligenter deutscher Beleg-/Rechnungs-/Brief-Parser aus extrahiertem PDF-Text
-    
+    // Lokaler Mehrzeilen-Parser für Kontoauszugs-PDFs (verhindert, dass Datumsangaben wie 15.12.2026 als 15,12 € gelesen werden)
     function extractBankLinesFromText(text) {
       const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const results = [];
-      const dateRe = /\b(\d{1,2}\.\d{1,2}\.\d{2,4})\b/;
-      const amountRe = /([+-]?\s*\d{1,3}(?:\.\d{3})*,\d{2}|[+-]?\s*\d+,\d{2}|[+-]?\s*\d+\.\d{2})/g;
+      const dateRe = /\b(\d{1,2}\.\d{1,2}\.\d{2,4})\b/g;
+      const singleDateRe = /\b(\d{1,2}\.\d{1,2}\.\d{2,4})\b/;
+      const amountRe = /([+-]?\s*\d{1,3}(?:\.\d{3})*,\d{2}\s*[+-SH]?)/gi;
+
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const dMatch = line.match(dateRe);
+        if (/alter\s+kontostand|neuer\s+kontostand|übertrag|anfangssaldo|endsaldo/i.test(line)) continue;
+        const dMatch = line.match(singleDateRe);
         if (!dMatch) continue;
-        // Suche Betrag in dieser Zeile und den nächsten 2 Zeilen
+
         let amt = null;
+        let isDebit = false;
         let amtLine = line;
         for (let j = 0; j <= 2 && i + j < lines.length; j++) {
-          const check = lines[i + j];
-          const amounts = [...check.matchAll(amountRe)].map(m => parseGermanMoney(m[1].replace(/\s/g, '')));
-          const found = amounts.find(a => Math.abs(a) > 0.01);
-          if (found) { amt = found; amtLine = check; break; }
+          const checkNoDates = lines[i + j].replace(dateRe, ' ');
+          const matches = [...checkNoDates.matchAll(amountRe)];
+          if (matches.length) {
+            const rawToken = matches[matches.length - 1][1].trim();
+            const parsedVal = parseGermanMoney(rawToken.replace(/[SH]$/i, '').trim());
+            if (Math.abs(parsedVal) > 0.01) {
+              amt = parsedVal;
+              isDebit = parsedVal < 0 || /[-S]$/i.test(rawToken) || /\b(lastschrift|abbuchung|kartenzahlung|dauerauftrag)\b/i.test(lines[i + j]);
+              amtLine = lines[i + j];
+              break;
+            }
+          }
         }
-        if (!amt) continue;
+        if (amt === null) continue;
         const date = parseGermanDateToIso(dMatch[1]);
         if (!date) continue;
         const partner = line.replace(dateRe, '').replace(amountRe, '').replace(/\s+/g, ' ').trim().slice(0, 80);
         results.push({
           date,
-          partner: partner || 'Bankzeile',
-          purpose: (line + ' ' + amtLine).replace(/\s+/g, ' ').slice(0, 160),
+          partner: partner || 'Bankbuchung',
+          purpose: (line === amtLine ? line : `${line} ${amtLine}`).replace(/\s+/g, ' ').slice(0, 160),
           amount: Math.abs(amt),
-          direction: amt >= 0 ? 'INCOME' : 'EXPENSE'
+          direction: isDebit ? 'EXPENSE' : 'INCOME'
         });
       }
-      // Dedupliziere nach Datum + Betrag
+
       const seen = new Set();
       return results.filter(r => {
-        const key = r.date + '|' + r.amount.toFixed(2);
+        const key = `${r.date}|${r.direction}|${r.amount.toFixed(2)}|${r.partner.slice(0, 20)}`;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -1877,12 +1916,13 @@ Datei: ${file.name}`;
       };
     }
 
-    // Universelle Beleg-Analyse: 1. PDF.js (lokal) -> 2. Falls Scan/Foto & Gemini-Key vorhanden: Gemini Vision OCR
+    // Universelle Beleg-Analyse: 1. PDF.js (lokal) -> 2. Falls Foto oder Scan-PDF & Gemini-Key vorhanden: Gemini Vision OCR -> 3. Fallback
     async function analyzeUploadedDocument(file) {
       const lower = (file.name || '').toLowerCase();
       const isPdf = file.type === 'application/pdf' || lower.endsWith('.pdf');
       const isImg = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(lower);
 
+      // 1. Digitale PDFs zuerst lokal ohne API-Key über PDF.js auslesen
       let extractedText = '';
       if (isPdf) {
         try {
@@ -1891,30 +1931,15 @@ Datei: ${file.name}`;
           console.warn('PDF-Text-Extraktion fehlgeschlagen für', file.name, e);
           extractedText = '';
         }
-        if (extractedText && extractedText.length > 20) {
+        if (extractedText && extractedText.length > 25) {
           const parsed = parseGermanDocumentText(extractedText, file.name);
           parsed.rawText = extractedText;
           parsed.method = 'PDF-Text';
           return parsed;
         }
       }
-      // Final fallback
-      return emptyResult;
 
-      // Falls Bild/Foto oder gescanntes Bild-PDF: Gemini Vision nutzen (falls lokaler Key hinterlegt)
-      // Immer ein brauchbares Objekt zurückgeben, damit die UI nicht leer bleibt
-      const emptyResult = {
-        partner: file.name.replace(/\.[^.]+$/, ''),
-        docnum: '',
-        gross: 0,
-        vatRate: 19,
-        date: getLocalIsoDate(),
-        due: getLocalIsoDate(),
-        iban: '',
-        excerpt: 'Kein Text erkannt – bitte Betrag und Partner manuell prüfen.',
-        method: 'Fallback'
-      };
-
+      // 2. Falls Foto/Kamera oder gescanntes Bild-PDF: Gemini Vision OCR nutzen (sobald Key hinterlegt)
       if ((isImg || isPdf) && getLocalGeminiKey()) {
         try {
           const b64 = await fileToBase64(file);
@@ -1947,19 +1972,23 @@ Datei: ${file.name}`;
               method: 'Gemini-OCR'
             };
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn('Gemini-OCR fehlgeschlagen für', file.name, e);
+        }
       }
 
-      // Fallback wenn Foto ohne hinterlegten KI-Key hochgeladen wurde
+      // 3. Sicherer Fallback, falls Foto/Scan ohne hinterlegten Gemini-Key geladen wurde
       return {
-        partner: file.name.replace(/\.[^.]+$/, ''),
+        partner: (file.name || 'Beleg').replace(/\.[^.]+$/, ''),
         docnum: '',
         gross: 0,
         vatRate: 19,
         date: getLocalIsoDate(),
         due: getLocalIsoDate(),
         iban: '',
-        excerpt: isImg ? 'Foto gespeichert – für automatische Foto-Texterkennung optional Gemini-Key unter „Google & KI“ hinterlegen.' : 'Scan gespeichert – bitte Betrag kurz prüfen.',
+        excerpt: isImg
+          ? 'Foto gespeichert – für automatische Foto-Texterkennung optional Gemini-Key unter „Cloud & KI“ hinterlegen.'
+          : 'Scan gespeichert – bitte Betrag und Partner kurz prüfen.',
         method: 'Dateiname'
       };
     }
@@ -2007,7 +2036,6 @@ Datei: ${file.name}`;
       const rawLines = String(csvText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (rawLines.length < 2) return [];
 
-      // Split CSV-Zeile unter Beachtung von Anführungszeichen
       const splitCsvRow = (line, sep) => {
         const res = [];
         let cur = '', inQ = false;
@@ -2027,7 +2055,6 @@ Datei: ${file.name}`;
         return res;
       };
 
-      // Finde die echte Kopfzeile (überspringt Sparkassen-/VR-Bank-Vorspannzeilen!)
       let headerIdx = -1;
       let sep = ';';
       for (let i = 0; i < Math.min(rawLines.length, 25); i++) {
@@ -2037,13 +2064,7 @@ Datei: ${file.name}`;
         const cols = splitCsvRow(l, candSep).map(c => c.toLowerCase());
         const hasDate = cols.some(c => /datum|buchungstag|valuta|belegdatum/.test(c));
         const hasAmt = cols.some(c => /betrag|umsatz|brutto|wert/.test(c));
-        if (hasDate && hasAmt) {
-          headerIdx = i;
-          sep = candSep;
-          break;
-        }
-        // Fallback: many banks put amount in "Umsatz" or "Betrag" without exact header match
-        if (cols.some(c => /umsatz|betrag|soll|haben/.test(c)) && cols.some(c => /datum|valuta|buchung/.test(c))) {
+        if ((hasDate && hasAmt) || (cols.some(c => /umsatz|betrag|soll|haben/.test(c)) && cols.some(c => /datum|valuta|buchung/.test(c)))) {
           headerIdx = i;
           sep = candSep;
           break;
@@ -2079,7 +2100,6 @@ Datei: ${file.name}`;
 
         let isoDate = parseGermanDateToIso(cols[idxDate]);
         if (!isoDate && /^\d{4}$/.test(cols[idxDate] || '')) {
-          // DATEV DDMM Format -> aktuelles Jahr
           const dd = cols[idxDate].slice(0, 2), mm = cols[idxDate].slice(2, 4);
           isoDate = `${new Date().getFullYear()}-${mm}-${dd}`;
         }
@@ -2094,7 +2114,6 @@ Datei: ${file.name}`;
 
         let konto = idxKonto >= 0 && cols[idxKonto] ? cols[idxKonto] : auto.konto;
         let gegenkonto = idxGegen >= 0 && cols[idxGegen] ? cols[idxGegen] : '1200';
-        // Falls DATEV-Import mit Bank=1200 in Konto stand, normalisieren
         if (konto === '1200' && gegenkonto !== '1200') {
           konto = gegenkonto;
           gegenkonto = '1200';
@@ -2120,7 +2139,7 @@ Datei: ${file.name}`;
     }
 
     // =========================================================================
-    // LOKALE BROWSER-DATEN BEREINIGEN / RESET
+    // LOKALE BROWSER-DATEN BEREINIGEN / RESET & DIALOGE
     // =========================================================================
     function openResetDataModal() {
       document.getElementById('resetDataModal').classList.remove('hidden');
@@ -2536,11 +2555,7 @@ Datei: ${file.name}`;
           headers: { Authorization: `Bearer ${googleAccessToken}` }
         });
         const loaded = await fileRes.json();
-        state = { ...state, ...loaded, mandant: { ...DEFAULT_MANDANT, ...(loaded.mandant || {}) } };
-        saveHubState();
-        applyMandantToUi();
-        renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
-        showToast('Stand erfolgreich von Google Drive geladen!');
+        applyLoadedHubBackup(loaded, 'von Google Drive');
       } catch (e) {
         showToast('Google Drive Laden fehlgeschlagen.');
       }
@@ -2711,7 +2726,6 @@ Datei: ${file.name}`;
       document.getElementById('emailComposeBody').value = text;
     }
 
-    // Echte kontextbezogene KI-Antwort über Gemini auf Basis des tatsächlichen E-Mail-Inhalts
     async function generateAiEmailReply() {
       const cur = state.emails.find(e => e.id === selectedEmailId);
       if (!cur) { showToast('Bitte zuerst links eine E-Mail auswählen.'); return; }
@@ -2741,7 +2755,6 @@ Datei: ${file.name}`;
       }
     }
 
-    // Gmail-Direktversand MIT Sicherheits-Rückfrage (verhindert versehentliches Abschicken!)
     function sendEmailViaGmailApi() {
       const to = document.getElementById('emailComposeTo').value.trim();
       const subject = document.getElementById('emailComposeSubject').value.trim();
@@ -3023,7 +3036,7 @@ Datei: ${file.name}`;
       const openMail = state.mailItems.filter(m => !m.done && Number(m.amount || 0) > 0);
       let added = 0;
       openMail.forEach(m => {
-        const exists = state.prioTasks.some(t => t.sourceId === m.id || (t.title === m.title && Math.abs(Number(t.amount||0) - Number(m.amount||0)) < 0.01));
+        const exists = state.prioTasks.some(t => t.sourceId === m.id || (t.title === m.title && Math.abs(Number(t.amount || 0) - Number(m.amount || 0)) < 0.01));
         if (!exists) {
           state.prioTasks.unshift({
             id: crypto.randomUUID(),
@@ -3051,6 +3064,8 @@ Datei: ${file.name}`;
       renderDatevModule();
       renderPrioModule();
       renderMailModule();
+      renderDatanormModule();
+      renderEmailModule();
       showToast('Neuberechnung abgeschlossen – Summen und Listen aktualisiert.');
     }
 
@@ -3088,13 +3103,11 @@ Datei: ${file.name}`;
               ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px]">✓ ${escapeHtml(m.iban)}</span>`
               : `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[10px]">⚠ IBAN prüfen: ${escapeHtml(m.iban)}</span>`)
           : `<button type="button" onclick="editMailItemFields('${m.id}')" class="text-[10px] text-blue-600 hover:underline cursor-pointer">+ IBAN ergänzen</button>`;
-        const excerpt = (m.excerpt || m.title || '').slice(0, 160);
 
         return `<div class="py-3 flex flex-wrap items-center justify-between gap-3 ${m.done ? 'opacity-50' : ''}">
           <div class="min-w-[220px] flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-slate-900 ${m.done ? 'line-through' : ''}">${escapeHtml(m.title)}</span>
-              ${excerpt ? `<div class="text-[11px] text-slate-500 leading-snug mt-0.5">${escapeHtml(excerpt)}${excerpt.length>=160?'…':''}</div>` : ''}
               ${hasStoredBlob ? `<button type="button" onclick="openStoredMailFile('${m.id}')" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold cursor-pointer">Original-Scan öffnen</button>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
@@ -3259,7 +3272,6 @@ Datei: ${file.name}`;
       saveHubState(); renderPrioModule(); switchAppModule('prio'); showToast(`${open.length} Briefe ins Radar verschoben!`);
     }
 
-    // Liest PDF/Foto-Inhalt aus UND speichert die echte Datei dauerhaft in IndexedDB!
     async function handleMailFileUpload(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -3379,7 +3391,7 @@ Datei: ${file.name}`;
       triggerFileDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Zahlungsliste_Buero5.csv');
     }
 
-    // SEPA-XML Export nach aktuellem DK-Standard pain.001.001.09 (oder .03) + strikter IBAN-Prüfung ohne Dummy-IBAN!
+    // SEPA-XML Export nach aktuellem DK-Standard pain.001.001.09 (oder .03) + strikter IBAN-Prüfung ohne Dummy-IBAN
     function downloadSepaXml() {
       const md = getMandant();
       const dbtrName = sanitizeSepaText(md.company || md.owner || '', 70);
@@ -3411,7 +3423,6 @@ Datei: ${file.name}`;
         const xml03 = `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"><CstmrCdtTrfInitn><GrpHdr><MsgId>BUERO5-${Date.now()}</MsgId><CreDtTm>${nowIso}</CreDtTm><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><InitgPty><Nm>${escXml(dbtrName)}</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>PMT-${Date.now()}</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt>${execDate}</ReqdExctnDt><Dbtr><Nm>${escXml(dbtrName)}</Nm></Dbtr><DbtrAcct><Id><IBAN>${escXml(dbtrIban)}</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId>${dbtrAgt03}</FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>${txs03}</PmtInf></CstmrCdtTrfInitn></Document>`;
         triggerFileDownload(new Blob([xml03], { type: 'application/xml;charset=utf-8;' }), 'SEPA_pain.001.001.03.xml');
       } else {
-        // Aktueller Deutsche-Kreditwirtschaft-Standard pain.001.001.09 (<ReqdExctnDt><Dt>..., <BICFI> / NOTPROVIDED)
         const dbtrAgt09 = dbtrBic ? `<BICFI>${escXml(dbtrBic)}</BICFI>` : `<Othr><Id>NOTPROVIDED</Id></Othr>`;
         const txs09 = payable.map((m, idx) => `<CdtTrfTxInf><PmtId><EndToEndId>BUERO5-${idx + 1}</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">${Number(m.amount).toFixed(2)}</InstdAmt></Amt><Cdtr><Nm>${escXml(sanitizeSepaText(getSepaRecipientName(m), 70) || 'Empfaenger')}</Nm></Cdtr><CdtrAcct><Id><IBAN>${escXml(m.iban)}</IBAN></Id></CdtrAcct><RmtInf><Ustrd>${escXml(sanitizeSepaText(m.title, 140) || 'Zahlung')}</Ustrd></RmtInf></CdtTrfTxInf>`).join('');
         const xml09 = `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn><GrpHdr><MsgId>BUERO5-${Date.now()}</MsgId><CreDtTm>${nowIso}</CreDtTm><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><InitgPty><Nm>${escXml(dbtrName)}</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>PMT-${Date.now()}</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${payable.length}</NbOfTxs><CtrlSum>${total}</CtrlSum><PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt><Dt>${execDate}</Dt></ReqdExctnDt><Dbtr><Nm>${escXml(dbtrName)}</Nm></Dbtr><DbtrAcct><Id><IBAN>${escXml(dbtrIban)}</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId>${dbtrAgt09}</FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>${txs09}</PmtInf></CstmrCdtTrfInitn></Document>`;
@@ -3572,7 +3583,6 @@ Datei: ${file.name}`;
       document.getElementById('datevKpiProfit').textContent = formatEuro(incTotal - expTotal);
       document.getElementById('datevKpiProfitNet').textContent = `Steuerl. Ergebnis: ${formatEuro(taxIncNet - taxExpNet)}`;
 
-      // Steuer-Rücklagen-Schätzer (USt, ESt § 32a, Soli/KiSt & GewSt nach § 35 EStG Anrechnung)
       const ustRaw = ustOut - ustIn;
       const ustZahllast = Math.max(0, ustRaw);
       const monthCount = Math.max(1, activeMonths.size);
@@ -3584,13 +3594,11 @@ Datei: ${file.name}`;
       const hebesatz = parseFloat(document.getElementById('taxHebesatz')?.value) || getMandant().hebesatz || 350;
       const hasKiSt = Boolean(document.getElementById('taxKirchensteuer')?.checked);
 
-      // Gewerbesteuer (Freibetrag 24.500 € für Einzelunternehmen/Personengesellschaften)
       const gewStBase = Math.max(0, Math.floor((profitAnnual - 24500) / 100) * 100);
       const gewStMessbetrag = gewStBase * 0.035;
       const gewStAnnual = gewStMessbetrag * (hebesatz / 100);
       const gewStPeriod = gewStAnnual / factor;
 
-      // Einkommensteuer inkl. § 35 EStG GewSt-Ermäßigung (bis zum 4,0-fachen des Messbetrags)
       const estRawAnnual = estimateESt(profitAnnual);
       const gewStCredit = Math.min(gewStAnnual, gewStMessbetrag * 4.0);
       const estAfterCreditAnnual = Math.max(0, estRawAnnual - gewStCredit);
@@ -3619,7 +3627,6 @@ Datei: ${file.name}`;
 
       renderBwaAndSusaTables(activeBookings);
 
-      // Buchungsstapel-Tabelle filtern & rendern
       const filtered = state.datevBookings.filter(b => {
         if (flt === 'BANK') return b.status === 'Kontoauszug';
         if (flt === 'BANK_IN') return b.status === 'Kontoauszug' && b.direction === 'INCOME';
@@ -3683,7 +3690,6 @@ Datei: ${file.name}`;
       const susaBody = document.getElementById('susaTableBody');
       const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
-      // 1. BWA Monatsaggregation
       const monthsMap = new Map();
       activeBookings.forEach(b => {
         const gross = signedGross(b);
@@ -3723,7 +3729,6 @@ Datei: ${file.name}`;
         }).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-400">Keine Monatsdaten vorhanden</td></tr>`;
       }
 
-      // 2. SuSa SKR03
       if (susaBody) {
         const susaMode = document.getElementById('susaSourceFilter')?.value || 'BANK';
         const hasBank = state.datevBookings.some(b => b.status === 'Kontoauszug');
@@ -3746,11 +3751,9 @@ Datei: ${file.name}`;
           const aGK = ensureAcc(gk);
           aK.count++; aGK.count++;
           if (b.direction === 'INCOME') {
-            // Bank (1200) im Soll, Erlöskonto (8400) im Haben
             aGK.soll += gross;
             aK.haben += gross;
           } else {
-            // Aufwandskonto (3400/1800) im Soll, Bank (1200) im Haben
             aK.soll += gross;
             aGK.haben += gross;
           }
@@ -3788,6 +3791,7 @@ Datei: ${file.name}`;
       event.target.value = '';
     }
 
+    // Reparierte Mehrdateien-Verarbeitung (ohne doppelte const-Deklaration!)
     async function processDatevFiles(files, uploadType) {
       setGlobalProcess(true, `Lese ${files.length} Buchungsdatei(en) inhaltlich aus...`);
       let added = 0;
@@ -3797,131 +3801,98 @@ Datei: ${file.name}`;
           try {
             const lower = f.name.toLowerCase();
             if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
-              const text = await decodeFileTextSmart(f);
-              const rows = parseBankOrBookingCsv(text, uploadType);
+              const csvContent = await decodeFileTextSmart(f);
+              const rows = parseBankOrBookingCsv(csvContent, uploadType);
               if (rows && rows.length) {
-                rows.forEach(r => { 
+                rows.forEach(r => {
                   if (!r.id) r.id = crypto.randomUUID();
-                  state.datevBookings.unshift(r); 
-                  added++; 
+                  state.datevBookings.unshift(r);
+                  added++;
                 });
               }
-            } else {
-              // Speziell für Kontoauszugs-PDFs: Mehrzeilen-Extraktion per KI
-              if (uploadType === 'BANK' && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))) {
-                // Primär: lokale Mehrzeilen-Erkennung (funktioniert ohne KI)
-                const text = await extractTextFromPdfFile(f);
-                if (text && text.length > 20) {
-                  const lines = extractBankLinesFromText(text);
-                  if (lines && lines.length) {
-                    lines.forEach(tx => {
-                      const amt = Math.abs(Number(tx.amount) || 0);
-                      if (!amt) return;
-                      const dir = tx.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
-                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
-                      state.datevBookings.unshift({
-                        id: crypto.randomUUID(),
-                        date: tx.date || getLocalIsoDate(),
-                        status: 'Kontoauszug',
-                        direction: dir,
-                        partner: String(tx.partner || 'Bank').slice(0, 80),
-                        text: String(tx.purpose || '').slice(0, 140),
-                        docnum: '–',
-                        gross: amt,
-                        vatRate: 0,
-                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
-                        gegenkonto: '1200'
-                      });
-                      added++;
-                    });
-                    continue;
-                  }
-                }
-                // Optional: KI-Mehrzeilen als Ergänzung, falls lokaler Parser wenig gefunden hat
-                let usedMulti = false;
-                try {
-                  const txs = await extractBankTransactionsFromPdf(f);
-                  if (txs && txs.length) {
-                    txs.forEach(tx => {
-                      const amt = Math.abs(Number(tx.amount) || 0);
-                      if (!amt) return;
-                      const dir = (tx.direction || '').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE';
-                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
-                      state.datevBookings.unshift({
-                        id: crypto.randomUUID(),
-                        date: parseGermanDateToIso(tx.date) || getLocalIsoDate(),
-                        status: 'Kontoauszug',
-                        direction: dir,
-                        partner: String(tx.partner || 'Bank').slice(0, 80),
-                        text: String(tx.purpose || '').slice(0, 140),
-                        docnum: '–',
-                        gross: amt,
-                        vatRate: auto.vatRate || 0,
-                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
-                        gegenkonto: '1200'
-                      });
-                      added++;
-                    });
-                    usedMulti = true;
-                  }
-                } catch (e) {
-                  console.warn('Mehrzeilen-Extraktion fehlgeschlagen, Fallback', e);
-                }
-                if (usedMulti) continue;
-                // Fallback: lokalen Text extrahieren und mehrere Zeilen erkennen
-                if (text && text.length > 30) {
-                  const lines = extractBankLinesFromText(text);
-                  if (lines && lines.length) {
-                    lines.forEach(tx => {
-                      const amt = Math.abs(Number(tx.amount) || 0);
-                      if (!amt) return;
-                      const dir = tx.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
-                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
-                      state.datevBookings.unshift({
-                        id: crypto.randomUUID(),
-                        date: tx.date || getLocalIsoDate(),
-                        status: 'Kontoauszug',
-                        direction: dir,
-                        partner: String(tx.partner || 'Bank').slice(0, 80),
-                        text: String(tx.purpose || '').slice(0, 140),
-                        docnum: '–',
-                        gross: amt,
-                        vatRate: 0,
-                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
-                        gegenkonto: '1200'
-                      });
-                      added++;
-                    });
-                    continue;
-                  }
-                  // Letzter Fallback: einzelne Zeile
-                  const parsed = parseGermanDocumentText(text, f.name);
-                  const amt = Math.abs(parsed.gross || 0);
-                  if (amt > 0) {
-                    const dir = parsed.gross >= 0 ? 'INCOME' : 'EXPENSE';
+            } else if (uploadType === 'BANK' && (f.type === 'application/pdf' || lower.endsWith('.pdf'))) {
+              // 1. Lokale Mehrzeilen-Extraktion über PDF.js
+              const pdfBankText = await extractTextFromPdfFile(f);
+              let bankHandled = false;
+              if (pdfBankText && pdfBankText.length > 20) {
+                const lines = extractBankLinesFromText(pdfBankText);
+                if (lines && lines.length) {
+                  lines.forEach(tx => {
+                    const amt = Math.abs(Number(tx.amount) || 0);
+                    if (!amt) return;
+                    const dir = tx.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                    const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
                     state.datevBookings.unshift({
                       id: crypto.randomUUID(),
-                      date: parsed.date || getLocalIsoDate(),
+                      date: tx.date || getLocalIsoDate(),
                       status: 'Kontoauszug',
                       direction: dir,
-                      partner: parsed.partner || f.name,
-                      text: (parsed.excerpt || text.slice(0, 140)),
-                      docnum: parsed.docnum || '–',
+                      partner: String(tx.partner || 'Bank').slice(0, 80),
+                      text: String(tx.purpose || '').slice(0, 140),
+                      docnum: '–',
                       gross: amt,
-                      vatRate: 0,
-                      konto: dir === 'INCOME' ? '8400' : '3400',
+                      vatRate: NO_VAT_ACCOUNTS.has(auto.konto) ? 0 : auto.vatRate,
+                      konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
                       gegenkonto: '1200'
                     });
                     added++;
-                    continue;
-                  }
+                  });
+                  bankHandled = true;
                 }
               }
 
-              // Einzelbeleg-Fall (Rechnung, Foto, etc.)
+              // 2. Falls gescanntes Kontoauszugs-PDF ohne Textebene: Gemini Mehrzeilen-OCR
+              if (!bankHandled && getLocalGeminiKey()) {
+                const txs = await extractBankTransactionsFromPdf(f);
+                if (txs && txs.length) {
+                  txs.forEach(tx => {
+                    const amt = Math.abs(Number(tx.amount) || 0);
+                    if (!amt) return;
+                    const dir = String(tx.direction || '').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                    const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                    state.datevBookings.unshift({
+                      id: crypto.randomUUID(),
+                      date: parseGermanDateToIso(tx.date) || getLocalIsoDate(),
+                      status: 'Kontoauszug',
+                      direction: dir,
+                      partner: String(tx.partner || 'Bank').slice(0, 80),
+                      text: String(tx.purpose || '').slice(0, 140),
+                      docnum: '–',
+                      gross: amt,
+                      vatRate: NO_VAT_ACCOUNTS.has(auto.konto) ? 0 : auto.vatRate,
+                      konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                      gegenkonto: '1200'
+                    });
+                    added++;
+                  });
+                  bankHandled = true;
+                }
+              }
+
+              if (!bankHandled && pdfBankText) {
+                const parsedSingle = parseGermanDocumentText(pdfBankText, f.name);
+                if (parsedSingle.gross > 0) {
+                  state.datevBookings.unshift({
+                    id: crypto.randomUUID(),
+                    date: parsedSingle.date || getLocalIsoDate(),
+                    status: 'Kontoauszug',
+                    direction: 'EXPENSE',
+                    partner: parsedSingle.partner || f.name,
+                    text: parsedSingle.excerpt || f.name,
+                    docnum: parsedSingle.docnum || '–',
+                    gross: Math.abs(parsedSingle.gross),
+                    vatRate: parsedSingle.vatRate || 19,
+                    konto: '3400',
+                    gegenkonto: '1200'
+                  });
+                  added++;
+                }
+              }
+            } else {
+              // Einzelbeleg (Eingangs-/Ausgangsrechnung oder Foto)
               const doc = await analyzeUploadedDocument(f);
-              if (!doc || (!doc.partner && !doc.gross)) {
-                errors.push(f.name + ' (kein Inhalt erkannt)');
+              if (!doc) {
+                errors.push(f.name);
                 continue;
               }
               const dir = uploadType === 'INCOME' ? 'INCOME' : 'EXPENSE';
@@ -3940,7 +3911,7 @@ Datei: ${file.name}`;
                 text: doc.excerpt || f.name,
                 docnum: doc.docnum || '–',
                 gross: Math.abs(doc.gross || 0),
-                vatRate: NO_VAT_ACCOUNTS.has(konto) ? 0 : (doc.vatRate || 19),
+                vatRate: NO_VAT_ACCOUNTS.has(konto) ? 0 : (doc.vatRate ?? 19),
                 konto,
                 gegenkonto: '1200'
               });
@@ -3956,8 +3927,8 @@ Datei: ${file.name}`;
       }
       saveHubState();
       renderDatevModule();
-      let msg = added + ' Buchungssatz/Buchungssätze ausgelesen & kontiert!';
-      if (errors.length) msg += ' (' + errors.length + ' Datei(en) übersprungen)';
+      let msg = `${added} Buchungssatz/Buchungssätze ausgelesen & kontiert!`;
+      if (errors.length) msg += ` (${errors.length} Datei(en) übersprungen)`;
       showToast(msg);
     }
 
@@ -3970,7 +3941,7 @@ Datei: ${file.name}`;
       showToast(`${diff} Zeilen mit 0,00 € entfernt.`);
     }
 
-    // Offizieller DATEV EXTF v700 Buchungsstapel-Export (inkl. Zeile-1 EXTF-Header, BU-Schlüssel für 19 % / 7 % / 0 %)
+    // Offizieller DATEV EXTF v700 Buchungsstapel-Export inkl. Dublettenschutz & Berater-/Mandantenprüfung
     function downloadDatevExtfCsv(opts = {}) {
       const dedup = dedupeDatevExportBookings(state.datevBookings);
       const valid = dedup.kept;
@@ -3997,14 +3968,12 @@ Datei: ${file.name}`;
       const datumBis = `${wjYear}1231`;
       const bez = (md.company ? `Buero5 ${md.company}` : 'Buero 5.0 Buchungsstapel').replace(/"/g, '').slice(0, 30);
 
-      // Offizielle DATEV EXTF Header-Zeile 1 (Version 700, Datenkategorie 21 = Buchungsstapel, SKR03 = "03")
       const headerLine1 = [
         '"EXTF"', '700', '21', '"Buchungsstapel"', '12', `${ts}`, '', '"B5"', '""', '""',
         berater, mandant, wjBeginn, '4', datumVon, datumBis, `"${bez}"`, '""', '1', '0', '0', '"EUR"',
         '', '""', '', '', '"03"', '', '', '""', '""'
       ].join(';');
 
-      // Spaltenüberschriften Zeile 2 (Standard DATEV Buchungsstapel Felder 1–14)
       const headerLine2 = [
         'Umsatz (ohne Soll/Haben-Kz)',
         'Soll/Haben-Kennzeichen',
@@ -4029,7 +3998,6 @@ Datei: ${file.name}`;
         const gk = String(b.gegenkonto || '1200').replace(/\D/g, '') || '1200';
         const rate = getEffectiveVatRate(b);
 
-        // BU-Schlüssel falls kein Automatikkonto (8400/8300/3400/3300 sind in SKR03 bereits Automatikkonten; für sonstige Sachkonten BU 9=19% VSt, 8=7% VSt, 3=19% USt, 2=7% USt)
         const autoKonten = new Set(['8400', '8300', '8100', '3400', '3300', '1800', '1890']);
         let buKey = '';
         if (!autoKonten.has(konto) && rate > 0) {
@@ -4041,8 +4009,6 @@ Datei: ${file.name}`;
         const belegDatum = `${(dd || '01').padStart(2, '0')}${(mm || '01').padStart(2, '0')}`;
         const beleg1 = String(b.docnum && b.docnum !== '–' ? b.docnum : '').replace(/[";]/g, '').slice(0, 36);
         const bText = buildDatevBuchungstext(b);
-
-        // Soll/Haben bezogen auf Feld "Konto": Einnahme -> Erlöskonto im Haben ("H"), Ausgabe -> Aufwandskonto im Soll ("S")
         const sh = isInc ? '"H"' : '"S"';
 
         return [
@@ -4081,6 +4047,43 @@ Datei: ${file.name}`;
         if (cols.length === 7) csvRows.push(cols.join(';'));
       });
       triggerFileDownload(new Blob(['\uFEFF' + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), 'SuSa_SKR03.csv');
+    }
+
+    function analyzeMissingReceipts() {
+      const bank = state.datevBookings.filter(b => b.status === 'Kontoauszug' && Number(b.gross) > 0 && !isPrivatEntnahme1800(b) && !isPrivatEinlage1890(b));
+      const docs = state.datevBookings.filter(b => b.status !== 'Kontoauszug');
+      const missing = [];
+      bank.forEach(b => {
+        const matched = docs.some(d => {
+          const amtClose = Math.abs(Number(d.gross) - Number(b.gross)) < 0.05;
+          const bPart = (b.partner || '').toLowerCase().slice(0, 8);
+          const partnerHint = bPart.length >= 3 && (d.partner || '').toLowerCase().includes(bPart);
+          const purposeHasDoc = d.docnum && d.docnum !== '–' && (b.text || '').toLowerCase().includes(d.docnum.toLowerCase());
+          const db = bookingDayNumber(b), dd = bookingDayNumber(d);
+          const dateClose = (db == null || dd == null) ? true : Math.abs(dd - db) <= 45;
+          return amtClose && (partnerHint || purposeHasDoc || dateClose);
+        });
+        if (!matched) missing.push(b);
+      });
+      return { totalBank: bank.length, matched: bank.length - missing.length, missing };
+    }
+
+    function showMissingReceipts() {
+      const res = analyzeMissingReceipts();
+      if (!res.totalBank) {
+        showToast('Noch keine Kontoauszugs-Zeilen im Stapel geladen.');
+        return;
+      }
+      const msg = res.missing.length
+        ? res.missing.slice(0, 10).map(b => `• ${formatEuro(b.gross)} – ${b.partner || b.text || 'Ohne Partner'} (${formatDateDe(b.date)})`).join('\n') +
+          (res.missing.length > 10 ? `\n… und ${res.missing.length - 10} weitere Zeilen.` : '')
+        : 'Perfekt: Alle betrieblichen Kontoauszugs-Zeilen haben einen passenden Beleg!';
+      openCustomConfirm(
+        'Abgleich: Fehlende Belege zum Kontoauszug',
+        `${res.totalBank} betriebliche Bankzeilen geprüft: ${res.matched} zugeordnet, ${res.missing.length} noch ohne Einzelbeleg.\n\n${msg}`,
+        () => {},
+        'Verstanden'
+      );
     }
 
     // =========================================================================
@@ -4221,19 +4224,15 @@ Datei: ${file.name}`;
               } catch (e) {}
             }
 
-            let fileAdded = 0;
             if (!extractedViaAi && isPdf) {
               const pdfText = await extractTextFromPdfFile(f);
               const parsedHead = parseGermanDocumentText(pdfText, f.name);
               const lines = pdfText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-              // v3: erkennt auch Positionsnummern vor der Artikelnummer (1 / 010 / 1. / Pos. 1) und schließt Summenzeilen aus.
-              // Kein Fallback mehr auf die Netto-/Rechnungssumme als „Artikel“.
               lines.forEach(l => {
                 const item = parseDnPdfLine(l);
                 if (item) {
                   upsertDnArticle({ artnr: item.artnr, text1: item.text1, supplier: parsedHead.partner, ek: item.ek });
                   added++;
-                  fileAdded++;
                 }
               });
             }
@@ -4265,7 +4264,6 @@ Datei: ${file.name}`;
           }
         } catch (e) {} finally { setGlobalProcess(false); }
       }
-      // Offline-URL-Fallback
       try {
         const u = new URL(url);
         const host = u.hostname.replace(/^www\./, '').split('.')[0];
@@ -4346,7 +4344,6 @@ Datei: ${file.name}`;
         return;
       }
 
-      // Echtes 128-Byte DATANORM 4.0 Festformat (inkl. * 1000 Forma-Preisanpassung & CP850 Umlauten)
       const lines = [
         ('V ' + ddmmyy + pad(md.company || 'Buero 5.0 DATANORM', 40) + pad('Sammelartikel Forma', 35) + pad('', 38) + '04EUR').slice(0, 128).padEnd(128, ' ')
       ];
@@ -4361,9 +4358,7 @@ Datei: ${file.name}`;
     }
 
     // =========================================================================
-
-    // =========================================================================
-    // v3: DATENSCHUTZ-HINWEIS (DSGVO)
+    // CLOUD-SYSTEME (ONEDRIVE, WEBDAV, LOKALER SYNC-ORDNER) & DSGVO
     // =========================================================================
     function openDsgvoModal() {
       document.getElementById('dsgvoModal')?.classList.remove('hidden');
@@ -4373,7 +4368,6 @@ Datei: ${file.name}`;
       document.getElementById('dsgvoModal')?.classList.add('hidden');
     }
 
-    // Gemeinsames Übernehmen eines geladenen JSON-Backups (Drive, OneDrive, WebDAV, Sync-Ordner)
     function applyLoadedHubBackup(loaded, sourceLabel) {
       if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) throw new Error('Kein gültiges Backup-Objekt');
       state = { ...state, ...loaded, mandant: { ...DEFAULT_MANDANT, ...(loaded.mandant || {}) } };
@@ -4391,17 +4385,6 @@ Datei: ${file.name}`;
         'Wiederherstellen'
       );
     }
-
-    // =========================================================================
-    // v3: MICROSOFT ONEDRIVE / SHAREPOINT (OAuth 2.0 Auth-Code + PKCE, Microsoft Graph)
-    // =========================================================================
-    const MS_CLIENT_ID_KEY = 'buero5_ms_client_id';
-    const MS_TENANT_KEY = 'buero5_ms_tenant_id';
-    const MS_DRIVE_KEY = 'buero5_ms_drive_id';
-    const MS_SCOPES = 'Files.ReadWrite User.Read offline_access';
-    const BACKUP_FILE_NAME = 'buero5_cockpit_backup.json';
-    let msAccessToken = null;
-    let msTokenExpiresAt = 0;
 
     function msRedirectUri() {
       return window.location.origin + window.location.pathname;
@@ -4453,7 +4436,6 @@ Datei: ${file.name}`;
       return b64UrlFromBytes(digest);
     }
 
-    // Rückleitung im Popup: Code an das Hauptfenster melden und Popup schließen
     function handleMicrosoftPopupRedirect() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -4611,12 +4593,6 @@ Datei: ${file.name}`;
       }
     }
 
-    // =========================================================================
-    // v3: NEXTCLOUD / OWNCLOUD / WEBDAV
-    // =========================================================================
-    const WEBDAV_CFG_KEY = 'buero5_webdav_cfg';
-    let webdavSessionCfg = null;
-
     function webdavTargetUrl(raw) {
       let u = String(raw || '').trim();
       if (!u) return '';
@@ -4767,12 +4743,6 @@ Datei: ${file.name}`;
       }
     }
 
-    // =========================================================================
-    // v3: LOKALER CLOUD-SYNC-ORDNER (File System Access API)
-    // =========================================================================
-    const LOCAL_DIR_IDB_KEY = 'local_sync_dir_handle';
-    let localSyncDirHandle = null;
-
     function setLocalFolderStatus(text) {
       const el = document.getElementById('localFolderStatusText');
       if (el) el.textContent = 'Status: ' + text;
@@ -4794,7 +4764,7 @@ Datei: ${file.name}`;
       const nameEl = document.getElementById('localFolderName');
       if (!window.showDirectoryPicker) {
         if (nameEl) nameEl.textContent = 'Nicht unterstützt';
-        setLocalFolderStatus('Dieser Browser unterstützt die Ordnerauswahl nicht (File System Access API fehlt, z. B. Firefox/Safari/Handy). Nutze stattdessen das lokale JSON-Backup („Backup“ / „Laden“).');
+        setLocalFolderStatus('Dieser Browser unterstützt die Ordnerauswahl nicht (z. B. Firefox/Safari/Handy). Nutze stattdessen „Backup“ / „Laden“ oder Google Drive.');
         return;
       }
       const saved = await idbKeyval('readonly', store => store.get(LOCAL_DIR_IDB_KEY));
@@ -4819,7 +4789,6 @@ Datei: ${file.name}`;
     async function chooseLocalSyncFolder() {
       if (!window.showDirectoryPicker) {
         showToast('Ordnerauswahl wird von diesem Browser nicht unterstützt – bitte lokales JSON-Backup nutzen.', 'error');
-        setLocalFolderStatus('File System Access API nicht verfügbar. Nutze „Backup“ (Download) und „Laden“.');
         return;
       }
       try {
@@ -4869,9 +4838,8 @@ Datei: ${file.name}`;
       }
     }
 
-
     // =========================================================================
-    // v3: DATEV-EXPORT – DUBLETTENSCHUTZ, BERATER/MANDANT-WARNUNG, BUCHUNGSTEXT
+    // DATEV-DUBLETTENSCHUTZ, SEPA-REINIGUNG & PDF-POSITIONSERKENNUNG
     // =========================================================================
     function isBankBookingRow(b) {
       return b.status === 'Kontoauszug';
@@ -4893,10 +4861,6 @@ Datei: ${file.name}`;
       return s.toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    // Liefert die Buchungen für den DATEV-Export ohne Dubletten.
-    // 1) Gleiche Quelle doppelt importiert (gleicher Status, Richtung, Betrag, Datum, Beleg-Nr./Partner) -> nur einmal.
-    // 2) Kontoauszug + Rechnung zum selben Vorgang (gleicher Betrag, gleiche Richtung, Datumsnähe <= 45 Tage
-    //    oder Rechnungsnummer im Verwendungszweck) -> Kontoauszug bleibt (wie EÜR-Basis „Kontoauszug“), Rechnung wird übersprungen.
     function dedupeDatevExportBookings(bookings, proximityDays = 45) {
       const valid = bookings.filter(b => Math.abs(Number(b.gross) || 0) > 0);
       const skippedIds = new Set();
@@ -4942,14 +4906,12 @@ Datei: ${file.name}`;
       };
     }
 
-    // Sauberer Buchungstext: einzeilig, Partner nur einmal, kein roher PDF-Auszug, max. 60 Zeichen (DATEV-Feldlänge)
     function buildDatevBuchungstext(b) {
       const oneLine = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
       const rawText = String(b.text || '');
       const partner = oneLine(b.partner);
       const doc = String(b.docnum || '').trim();
       const hasDoc = doc && doc !== '–' && doc !== '-';
-      // Beleg-Uploads (PDF/Foto) speichern als Text den Anfang des Dokuments -> nur Partner + Belegart + Beleg-Nr.
       const isDocDump = /\|/.test(rawText) || /[\r\n]/.test(rawText) || /^(?:Foto|Scan) gespeichert/i.test(rawText.trim());
       let combined;
       if (isDocDump) {
@@ -4986,10 +4948,6 @@ Datei: ${file.name}`;
       downloadDatevExtfCsv({ allowEmptyMandant: true });
     }
 
-    // =========================================================================
-    // v3: SEPA – EMPFÄNGERNAME & ZEICHENSATZ
-    // =========================================================================
-    // EPC-/SEPA-Zeichensatz: a-z A-Z 0-9 / - ? : ( ) . , ' + und Leerzeichen
     function sanitizeSepaText(input, maxLen) {
       let s = String(input || '');
       s = s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
@@ -5005,7 +4963,6 @@ Datei: ${file.name}`;
       return s.slice(0, maxLen).trim();
     }
 
-    // Empfängername für SEPA: eigenes Feld, sonst aus Titel „Partner – Rechnungsnr.“ bzw. „Partner (Nr.)“
     function getSepaRecipientName(m) {
       if (m && m.recipient && String(m.recipient).trim()) return String(m.recipient).trim();
       let t = String((m && m.title) || '').trim();
@@ -5019,16 +4976,11 @@ Datei: ${file.name}`;
       return getSepaRecipientName({ title });
     }
 
-    // =========================================================================
-    // v3: MODUL 4 – PDF-POSITIONSZEILEN ERKENNEN
-    // =========================================================================
     const DN_SUMMARY_RE = /^\s*(?:zwischensumme|summe|netto(?:betrag|summe)?|brutto(?:betrag|summe)?|mwst|mw\.st|ust|u\.st|mehrwertsteuer|umsatzsteuer|gesamt(?:betrag|summe|preis)?|endbetrag|rechnungsbetrag|zahlbetrag|zu\s+zahlen|zahlbar|übertrag|uebertrag|zzgl|zuzüglich|zuzueglich|skonto|rabatt|nachlass|bereits\s+gezahlt|anzahlung)\b/i;
 
     function isDnSummaryLine(line) {
       const s = String(line || '').replace(/^[\s*:_-]+/, '');
-      if (DN_SUMMARY_RE.test(s)) return true;
-      if (/^\s*(?:betrag|total)\b/i.test(s)) return true;
-      return false;
+      return DN_SUMMARY_RE.test(s) || /^\s*(?:betrag|total)\b/i.test(s);
     }
 
     function isDnHeaderLine(line) {
@@ -5046,13 +4998,11 @@ Datei: ${file.name}`;
       return true;
     }
 
-    // Liefert Artikel aus einer PDF-Textzeile oder null
     function parseDnPdfLine(rawLine) {
       let line = String(rawLine || '').replace(/\s+/g, ' ').trim();
       if (!line || isDnSummaryLine(line) || isDnHeaderLine(line)) return null;
       if (/^(?:rechnungs?(?:-?nr|nummer|datum)|datum|kunden-?nr|lieferdatum|seite|iban|bic|bankverbindung|telefon|tel\.|ust-?id)\b/i.test(line)) return null;
 
-      // Positionsnummer entfernen: "Pos. 1", "Pos 1", "Position 1:", "1", "010", "1."
       const posPrefixed = line.match(/^(?:pos(?:ition)?\.?\s*(?:nr\.?)?\s*[:.]?\s*)\d{1,4}[.):]?\s+(.*)$/i);
       if (posPrefixed) {
         line = posPrefixed[1];
@@ -5069,8 +5019,7 @@ Datei: ${file.name}`;
       const artnr = parts[0];
       if (!dnLooksLikeArticleNo(artnr)) return null;
       const rest = parts.slice(1).join(' ');
-      if (!rest) return null;
-      if (isDnSummaryLine(rest)) return null;
+      if (!rest || isDnSummaryLine(rest)) return null;
 
       const amounts = [...rest.matchAll(/\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g)].map(x => x[0]);
       if (!amounts.length) return null;
@@ -5080,17 +5029,16 @@ Datei: ${file.name}`;
         if (/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(tk) || /^\d+(?:[.,]\d+)?$/.test(tk) || /^(?:stk|stück|stck|st|m|lfm|m2|m²|qm|kg|l|paar|satz|psch|€|eur)$/i.test(tk)) break;
         descTokens.push(tk);
       }
-      let desc = descTokens.join(' ').replace(/[€]/g, '').trim();
+      const desc = descTokens.join(' ').replace(/[€]/g, '').trim();
       if (!desc || desc.length < 3 || !/[A-Za-zÄÖÜäöüß]{2,}/.test(desc)) return null;
       if (/summe|mwst|\bust\b|übertrag|gesamt|netto|brutto/i.test(desc)) return null;
 
-      // Einzelpreis: bei >= 2 Beträgen vorletzter (letzter = Gesamtpreis), sonst der einzige Betrag
       const unit = amounts.length >= 2 ? amounts[amounts.length - 2] : amounts[0];
       return { artnr, text1: desc, ek: parseGermanMoney(unit) };
     }
 
-
-    // BACKUP, NEUTRALE MUSTER-DATEN & ALLGEMEINE HILFSFUNKTIONEN
+    // =========================================================================
+    // BACKUP, NEUTRALE MUSTER-DATEN & HILFSFUNKTIONEN
     // =========================================================================
     function exportHubBackup() {
       const payload = JSON.stringify(state, null, 2);
@@ -5109,13 +5057,8 @@ Datei: ${file.name}`;
           const map = new Map((existing || []).map(x => [String(x?.[idKey] || ''), x]).filter(([k]) => k));
           (incoming || []).forEach(x => {
             if (!x) return;
-            const key = String(x[idKey] || '');
-            if (!key) return;
-            if (map.has(key)) {
-              map.set(key, { ...map.get(key), ...x });
-            } else {
-              map.set(key, x);
-            }
+            const key = String(x[idKey] || crypto.randomUUID());
+            map.set(key, map.has(key) ? { ...map.get(key), ...x } : { ...x, [idKey]: key });
           });
           return Array.from(map.values());
         };
@@ -5124,15 +5067,15 @@ Datei: ${file.name}`;
         state.mailItems = mergeById(state.mailItems, parsed.mailItems);
         state.datevBookings = mergeById(state.datevBookings, parsed.datevBookings);
         state.dnArticles = mergeById(state.dnArticles, parsed.dnArticles);
-        state.mandant = { ...DEFAULT_MANDANT, ...(parsed.mandant || {}), ...(state.mandant || {}) };
+        state.emails = mergeById(state.emails, parsed.emails);
+        state.mandant = { ...DEFAULT_MANDANT, ...(state.mandant || {}), ...(parsed.mandant || {}) };
         if (parsed.activeTab) state.activeTab = parsed.activeTab;
 
         saveHubState();
         applyMandantToUi();
         renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
-        showToast('Backup geladen – bestehende Einträge wurden erkannt, keine Duplikate angelegt.');
+        showToast('Backup zusammengeführt – keine Duplikate angelegt!');
       } catch (e) {
-        console.error(e);
         showToast('Ungültige JSON-Backupdatei.', 'error');
       }
       event.target.value = '';
@@ -5180,36 +5123,6 @@ Datei: ${file.name}`;
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    
-    function analyzeMissingReceipts() {
-      const bank = state.datevBookings.filter(b => b.status === 'Kontoauszug' && Number(b.gross) > 0);
-      const docs = state.datevBookings.filter(b => b.status !== 'Kontoauszug');
-      const missing = [];
-      bank.forEach(b => {
-        const matched = docs.some(d => {
-          const amtClose = Math.abs(Number(d.gross) - Number(b.gross)) < 0.05;
-          const partnerHint = (d.partner || '').toLowerCase().includes((b.partner || '').toLowerCase().slice(0, 8));
-          const purposeHasDoc = (b.text || '').toLowerCase().includes((d.docnum || '').toLowerCase()) && d.docnum && d.docnum !== '–';
-          return amtClose && (partnerHint || purposeHasDoc || Math.abs(new Date(d.date) - new Date(b.date)) < 45*86400000);
-        });
-        if (!matched) missing.push(b);
-      });
-      return { totalBank: bank.length, matched: bank.length - missing.length, missing };
-    }
-
-    function showMissingReceipts() {
-      const res = analyzeMissingReceipts();
-      const msg = res.missing.length
-        ? res.missing.slice(0, 8).map(b => '• ' + formatEuro(b.gross) + ' ' + (b.partner || b.text || 'ohne Partner') + ' (' + formatDateDe(b.date) + ')').join('\n')
-        : 'Alle Kontoauszugszeilen haben einen passenden Beleg.';
-      openCustomConfirm(
-        'Fehlende Belege',
-        res.totalBank + ' Bankzeilen, ' + res.matched + ' zugeordnet, ' + res.missing.length + ' ohne Beleg.\n\n' + msg,
-        () => {},
-        'Schließen'
-      );
     }
 
     function showToast(msg, type = 'success') {
