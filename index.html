@@ -129,6 +129,10 @@
           <span class="truncate">5. Mail-Client</span>
           <span class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-mono" id="badge-email">0</span>
         </button>
+        <button type="button" onclick="recalculateAll()" title="Summen und Listen neu berechnen" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 flex items-center justify-center gap-1 whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Neuberechnung</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -1276,7 +1280,9 @@
     const GWS_SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly';
 
     if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      } catch (e) { console.warn('PDF.js Worker konnte nicht gesetzt werden', e); }
     }
 
     // Lokales Datum (verhindert UTC-Vortages-Fehler zwischen 00:00 und 02:00 Uhr in Deutschland!)
@@ -1793,14 +1799,19 @@
 
     // Universelle Beleg-Analyse: 1. PDF.js (lokal) -> 2. Falls Scan/Foto & Gemini-Key vorhanden: Gemini Vision OCR
     async function analyzeUploadedDocument(file) {
-      const lower = file.name.toLowerCase();
+      const lower = (file.name || '').toLowerCase();
       const isPdf = file.type === 'application/pdf' || lower.endsWith('.pdf');
       const isImg = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(lower);
 
       let extractedText = '';
       if (isPdf) {
-        extractedText = await extractTextFromPdfFile(file);
-        if (extractedText && extractedText.length > 35) {
+        try {
+          extractedText = await extractTextFromPdfFile(file);
+        } catch (e) {
+          console.warn('PDF-Text-Extraktion fehlgeschlagen für', file.name, e);
+          extractedText = '';
+        }
+        if (extractedText && extractedText.length > 20) {
           const parsed = parseGermanDocumentText(extractedText, file.name);
           parsed.rawText = extractedText;
           parsed.method = 'PDF-Text';
@@ -2901,16 +2912,38 @@
     }
 
     function syncEmailsToPrio() {
-      const openMail = state.mailItems.filter(m => !m.done);
+      const openMail = state.mailItems.filter(m => !m.done && Number(m.amount || 0) > 0);
       let added = 0;
       openMail.forEach(m => {
-        if (!state.prioTasks.some(t => t.title.includes(m.title))) {
-          state.prioTasks.unshift({ id: crypto.randomUUID(), title: m.title, category: 'PAYMENT', level: 'CRITICAL', score: 100, amount: Number(m.amount || 0), due: m.due || '', source: 'Posteingang (Modul 2)', done: false });
+        const exists = state.prioTasks.some(t => t.sourceId === m.id || (t.title === m.title && Math.abs(Number(t.amount||0) - Number(m.amount||0)) < 0.01));
+        if (!exists) {
+          state.prioTasks.unshift({
+            id: crypto.randomUUID(),
+            sourceId: m.id,
+            title: m.title || 'Offene Zahlung',
+            reason: (m.excerpt || 'Aus Post-Modul').slice(0, 180),
+            category: 'PAYMENT',
+            level: 'CRITICAL',
+            score: 100,
+            amount: Number(m.amount || 0),
+            due: m.due || '',
+            source: 'Posteingang (Modul 2)',
+            done: false
+          });
           added++;
         }
       });
-      saveHubState(); renderPrioModule();
-      if (added > 0) showToast(`${added} Post-Einträge ins Radar synchronisiert!`);
+      saveHubState();
+      renderPrioModule();
+      if (added > 0) showToast(added + ' offene Zahlungen ins Radar übernommen.');
+    }
+
+    function recalculateAll() {
+      syncEmailsToPrio();
+      renderDatevModule();
+      renderPrioModule();
+      renderMailModule();
+      showToast('Neuberechnung abgeschlossen – Summen und Listen aktualisiert.');
     }
 
     function togglePrioTask(id) { const t = state.prioTasks.find(x => x.id === id); if (t) t.done = !t.done; saveHubState(); renderPrioModule(); }
@@ -2947,11 +2980,13 @@
               ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px]">✓ ${escapeHtml(m.iban)}</span>`
               : `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[10px]">⚠ IBAN prüfen: ${escapeHtml(m.iban)}</span>`)
           : `<button type="button" onclick="editMailItemFields('${m.id}')" class="text-[10px] text-blue-600 hover:underline cursor-pointer">+ IBAN ergänzen</button>`;
+        const excerpt = (m.excerpt || m.title || '').slice(0, 160);
 
         return `<div class="py-3 flex flex-wrap items-center justify-between gap-3 ${m.done ? 'opacity-50' : ''}">
           <div class="min-w-[220px] flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-slate-900 ${m.done ? 'line-through' : ''}">${escapeHtml(m.title)}</span>
+              ${excerpt ? `<div class="text-[11px] text-slate-500 leading-snug mt-0.5">${escapeHtml(excerpt)}${excerpt.length>=160?'…':''}</div>` : ''}
               ${hasStoredBlob ? `<button type="button" onclick="openStoredMailFile('${m.id}')" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold cursor-pointer">Original-Scan öffnen</button>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
@@ -3641,36 +3676,52 @@
     async function processDatevFiles(files, uploadType) {
       setGlobalProcess(true, `Lese ${files.length} Buchungsdatei(en) inhaltlich aus...`);
       let added = 0;
+      const errors = [];
       try {
         for (const f of files) {
-          const lower = f.name.toLowerCase();
-          if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
-            const text = await decodeFileTextSmart(f);
-            const rows = parseBankOrBookingCsv(text, uploadType);
-            rows.forEach(r => { state.datevBookings.unshift(r); added++; });
-          } else {
-            const doc = await analyzeUploadedDocument(f);
-            const dir = uploadType === 'INCOME' ? 'INCOME' : 'EXPENSE';
-            const signed = dir === 'INCOME' ? Math.abs(doc.gross) : -Math.abs(doc.gross);
-            const auto = autoClassifySkr03(doc.partner, doc.excerpt, signed);
-            let konto = auto.konto;
-            if (dir === 'INCOME') konto = doc.vatRate === 7 ? '8300' : (doc.vatRate === 0 ? '8100' : '8400');
-            else if (doc.vatRate === 7 && konto === '3400') konto = '3300';
+          try {
+            const lower = f.name.toLowerCase();
+            if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
+              const text = await decodeFileTextSmart(f);
+              const rows = parseBankOrBookingCsv(text, uploadType);
+              if (rows && rows.length) {
+                rows.forEach(r => { 
+                  if (!r.id) r.id = crypto.randomUUID();
+                  state.datevBookings.unshift(r); 
+                  added++; 
+                });
+              }
+            } else {
+              const doc = await analyzeUploadedDocument(f);
+              if (!doc || !doc.partner && !doc.gross) {
+                errors.push(f.name + ' (kein Inhalt erkannt)');
+                continue;
+              }
+              const dir = uploadType === 'INCOME' ? 'INCOME' : 'EXPENSE';
+              const signed = dir === 'INCOME' ? Math.abs(doc.gross || 0) : -Math.abs(doc.gross || 0);
+              const auto = autoClassifySkr03(doc.partner, doc.excerpt, signed);
+              let konto = auto.konto;
+              if (dir === 'INCOME') konto = doc.vatRate === 7 ? '8300' : (doc.vatRate === 0 ? '8100' : '8400');
+              else if (doc.vatRate === 7 && konto === '3400') konto = '3300';
 
-            state.datevBookings.unshift({
-              id: crypto.randomUUID(),
-              date: doc.date || getLocalIsoDate(),
-              status: uploadType === 'BANK' ? 'Kontoauszug' : (dir === 'INCOME' ? 'Ausgangsrechn.' : 'Eingangsrechn.'),
-              direction: dir,
-              partner: doc.partner,
-              text: doc.excerpt || f.name,
-              docnum: doc.docnum || '–',
-              gross: Math.abs(doc.gross || 0),
-              vatRate: NO_VAT_ACCOUNTS.has(konto) ? 0 : doc.vatRate,
-              konto,
-              gegenkonto: '1200'
-            });
-            added++;
+              state.datevBookings.unshift({
+                id: crypto.randomUUID(),
+                date: doc.date || getLocalIsoDate(),
+                status: uploadType === 'BANK' ? 'Kontoauszug' : (dir === 'INCOME' ? 'Ausgangsrechn.' : 'Eingangsrechn.'),
+                direction: dir,
+                partner: doc.partner || f.name,
+                text: doc.excerpt || f.name,
+                docnum: doc.docnum || '–',
+                gross: Math.abs(doc.gross || 0),
+                vatRate: NO_VAT_ACCOUNTS.has(konto) ? 0 : (doc.vatRate || 19),
+                konto,
+                gegenkonto: '1200'
+              });
+              added++;
+            }
+          } catch (fileErr) {
+            console.error('Fehler bei Datei', f.name, fileErr);
+            errors.push(f.name);
           }
         }
       } finally {
@@ -3678,7 +3729,9 @@
       }
       saveHubState();
       renderDatevModule();
-      showToast(`${added} Buchungssatz/Buchungssätze ausgelesen & kontiert!`);
+      let msg = added + ' Buchungssatz/Buchungssätze ausgelesen & kontiert!';
+      if (errors.length) msg += ' (' + errors.length + ' Datei(en) übersprungen)';
+      showToast(msg);
     }
 
     function removeZeroManualBookings() {
@@ -4824,12 +4877,35 @@
       try {
         const raw = await decodeFileTextSmart(file);
         const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed, mandant: { ...DEFAULT_MANDANT, ...(parsed.mandant || {}) } };
+
+        const mergeById = (existing, incoming, idKey = 'id') => {
+          const map = new Map((existing || []).map(x => [String(x?.[idKey] || ''), x]).filter(([k]) => k));
+          (incoming || []).forEach(x => {
+            if (!x) return;
+            const key = String(x[idKey] || '');
+            if (!key) return;
+            if (map.has(key)) {
+              map.set(key, { ...map.get(key), ...x });
+            } else {
+              map.set(key, x);
+            }
+          });
+          return Array.from(map.values());
+        };
+
+        state.prioTasks = mergeById(state.prioTasks, parsed.prioTasks);
+        state.mailItems = mergeById(state.mailItems, parsed.mailItems);
+        state.datevBookings = mergeById(state.datevBookings, parsed.datevBookings);
+        state.dnArticles = mergeById(state.dnArticles, parsed.dnArticles);
+        state.mandant = { ...DEFAULT_MANDANT, ...(parsed.mandant || {}), ...(state.mandant || {}) };
+        if (parsed.activeTab) state.activeTab = parsed.activeTab;
+
         saveHubState();
         applyMandantToUi();
         renderPrioModule(); renderMailModule(); renderDatevModule(); renderDatanormModule(); renderEmailModule();
-        showToast('Backup erfolgreich wiederhergestellt!');
+        showToast('Backup geladen – bestehende Einträge wurden erkannt, keine Duplikate angelegt.');
       } catch (e) {
+        console.error(e);
         showToast('Ungültige JSON-Backupdatei.', 'error');
       }
       event.target.value = '';
