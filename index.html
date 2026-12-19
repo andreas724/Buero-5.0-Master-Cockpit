@@ -833,6 +833,7 @@
         <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
           <i data-lucide="landmark" class="w-6 h-6 text-blue-600 mb-1.5"></i>
           <span class="text-xs font-bold text-slate-800 leading-snug">1. Kontoauszug</span>
+          <button type="button" onclick="showMissingReceipts()" class="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Fehlende Belege prüfen</button>
           <span class="text-[10px] text-slate-500 mt-0.5">Sparkasse / VR CSV &amp; PDF</span>
           <input type="file" multiple accept=".csv,.txt,.pdf,image/*" class="hidden" onchange="handleDatevUpload(event, 'BANK')" />
         </label>
@@ -856,6 +857,13 @@
           <span class="text-xs font-bold text-slate-800 leading-snug">3. Ausgangsrechn.</span>
           <span class="text-[10px] text-slate-500 mt-0.5">PDF-Text / Forma-CSV</span>
           <input type="file" multiple accept=".pdf,.csv,image/*" class="hidden" onchange="handleDatevUpload(event, 'INCOME')" />
+        </label>
+
+        <label class="bg-white rounded-2xl border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <i data-lucide="folder-open" class="w-6 h-6 text-emerald-700 mb-1.5"></i>
+          <span class="text-xs font-bold text-slate-900 leading-snug">3b. Jahresordner</span>
+          <span class="text-[10px] text-slate-600 mt-0.5">Alle PDFs aus dem Ordner</span>
+          <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleDatevFolderUpload(event, 'INCOME')" />
         </label>
       </div>
 
@@ -1600,6 +1608,36 @@
       return raw ? JSON.parse(raw) : null;
     }
 
+    
+    async function extractBankTransactionsFromPdf(file) {
+      if (!getLocalGeminiKey()) return null;
+      try {
+        const b64 = await fileToBase64(file);
+        const prompt = `Du erhältst einen deutschen Kontoauszug als PDF. Extrahiere ALLE einzelnen Buchungszeilen (nicht nur eine Summe).
+Gib ein JSON-Array zurück, jedes Element mit:
+{
+  "date": "YYYY-MM-DD",
+  "partner": "Name des Auftraggebers/Empfängers",
+  "purpose": "Verwendungszweck (kurz)",
+  "amount": 123.45,
+  "direction": "INCOME oder EXPENSE"
+}
+Regeln:
+- amount immer positiv als Zahl
+- direction INCOME bei Eingängen (Haben/Gutschrift), EXPENSE bei Ausgängen (Soll/Lastschrift)
+- Nur echte Buchungszeilen, keine Salden oder Zwischensummen
+- Wenn keine klaren Zeilen erkennbar sind, leeres Array []
+Datei: ${file.name}`;
+        const result = await callGeminiJson(prompt, { mimeType: 'application/pdf', base64: b64 });
+        if (Array.isArray(result)) return result;
+        if (result && Array.isArray(result.transactions)) return result.transactions;
+        return null;
+      } catch (e) {
+        console.warn('Bank-PDF-Mehrzeilen-Extraktion fehlgeschlagen', e);
+        return null;
+      }
+    }
+
     async function callGeminiText(promptText) {
       const key = getLocalGeminiKey();
       if (!key) return null;
@@ -1644,7 +1682,7 @@
       try {
         const arrayBuf = await file.arrayBuffer();
         const pdf = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
-        const maxPages = Math.min(pdf.numPages, 12);
+        const maxPages = Math.min(pdf.numPages, 80);
         const pageTexts = [];
         for (let p = 1; p <= maxPages; p++) {
           const page = await pdf.getPage(p);
@@ -1958,6 +1996,12 @@
         const hasDate = cols.some(c => /datum|buchungstag|valuta|belegdatum/.test(c));
         const hasAmt = cols.some(c => /betrag|umsatz|brutto|wert/.test(c));
         if (hasDate && hasAmt) {
+          headerIdx = i;
+          sep = candSep;
+          break;
+        }
+        // Fallback: many banks put amount in "Umsatz" or "Betrag" without exact header match
+        if (cols.some(c => /umsatz|betrag|soll|haben/.test(c)) && cols.some(c => /datum|valuta|buchung/.test(c))) {
           headerIdx = i;
           sep = candSep;
           break;
@@ -3721,8 +3765,37 @@
                 });
               }
             } else {
+              // Speziell für Kontoauszugs-PDFs: Mehrzeilen-Extraktion per KI
+              if (uploadType === 'BANK' && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))) {
+                const txs = await extractBankTransactionsFromPdf(f);
+                if (txs && txs.length) {
+                  txs.forEach(tx => {
+                    const amt = Math.abs(Number(tx.amount) || 0);
+                    if (!amt) return;
+                    const dir = (tx.direction || '').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                    const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                    state.datevBookings.unshift({
+                      id: crypto.randomUUID(),
+                      date: parseGermanDateToIso(tx.date) || getLocalIsoDate(),
+                      status: 'Kontoauszug',
+                      direction: dir,
+                      partner: String(tx.partner || 'Bank').slice(0, 80),
+                      text: String(tx.purpose || '').slice(0, 140),
+                      docnum: '–',
+                      gross: amt,
+                      vatRate: auto.vatRate || 0,
+                      konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                      gegenkonto: '1200'
+                    });
+                    added++;
+                  });
+                  continue;
+                }
+              }
+
+              // Einzelbeleg-Fall (Rechnung, Foto, etc.)
               const doc = await analyzeUploadedDocument(f);
-              if (!doc || !doc.partner && !doc.gross) {
+              if (!doc || (!doc.partner && !doc.gross)) {
                 errors.push(f.name + ' (kein Inhalt erkannt)');
                 continue;
               }
@@ -4982,6 +5055,36 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    
+    function analyzeMissingReceipts() {
+      const bank = state.datevBookings.filter(b => b.status === 'Kontoauszug' && Number(b.gross) > 0);
+      const docs = state.datevBookings.filter(b => b.status !== 'Kontoauszug');
+      const missing = [];
+      bank.forEach(b => {
+        const matched = docs.some(d => {
+          const amtClose = Math.abs(Number(d.gross) - Number(b.gross)) < 0.05;
+          const partnerHint = (d.partner || '').toLowerCase().includes((b.partner || '').toLowerCase().slice(0, 8));
+          const purposeHasDoc = (b.text || '').toLowerCase().includes((d.docnum || '').toLowerCase()) && d.docnum && d.docnum !== '–';
+          return amtClose && (partnerHint || purposeHasDoc || Math.abs(new Date(d.date) - new Date(b.date)) < 45*86400000);
+        });
+        if (!matched) missing.push(b);
+      });
+      return { totalBank: bank.length, matched: bank.length - missing.length, missing };
+    }
+
+    function showMissingReceipts() {
+      const res = analyzeMissingReceipts();
+      const msg = res.missing.length
+        ? res.missing.slice(0, 8).map(b => '• ' + formatEuro(b.gross) + ' ' + (b.partner || b.text || 'ohne Partner') + ' (' + formatDateDe(b.date) + ')').join('\n')
+        : 'Alle Kontoauszugszeilen haben einen passenden Beleg.';
+      openCustomConfirm(
+        'Fehlende Belege',
+        res.totalBank + ' Bankzeilen, ' + res.matched + ' zugeordnet, ' + res.missing.length + ' ohne Beleg.\n\n' + msg,
+        () => {},
+        'Schließen'
+      );
     }
 
     function showToast(msg, type = 'success') {
