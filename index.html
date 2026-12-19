@@ -1740,6 +1740,47 @@ Datei: ${file.name}`;
     }
 
     // Intelligenter deutscher Beleg-/Rechnungs-/Brief-Parser aus extrahiertem PDF-Text
+    
+    function extractBankLinesFromText(text) {
+      const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+      const dateRe = /\b(\d{1,2}\.\d{1,2}\.\d{2,4})\b/;
+      const amountRe = /([+-]?\s*\d{1,3}(?:\.\d{3})*,\d{2}|[+-]?\s*\d+,\d{2}|[+-]?\s*\d+\.\d{2})/g;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const dMatch = line.match(dateRe);
+        if (!dMatch) continue;
+        // Suche Betrag in dieser Zeile und den nächsten 2 Zeilen
+        let amt = null;
+        let amtLine = line;
+        for (let j = 0; j <= 2 && i + j < lines.length; j++) {
+          const check = lines[i + j];
+          const amounts = [...check.matchAll(amountRe)].map(m => parseGermanMoney(m[1].replace(/\s/g, '')));
+          const found = amounts.find(a => Math.abs(a) > 0.01);
+          if (found) { amt = found; amtLine = check; break; }
+        }
+        if (!amt) continue;
+        const date = parseGermanDateToIso(dMatch[1]);
+        if (!date) continue;
+        const partner = line.replace(dateRe, '').replace(amountRe, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        results.push({
+          date,
+          partner: partner || 'Bankzeile',
+          purpose: (line + ' ' + amtLine).replace(/\s+/g, ' ').slice(0, 160),
+          amount: Math.abs(amt),
+          direction: amt >= 0 ? 'INCOME' : 'EXPENSE'
+        });
+      }
+      // Dedupliziere nach Datum + Betrag
+      const seen = new Set();
+      return results.filter(r => {
+        const key = r.date + '|' + r.amount.toFixed(2);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     function parseGermanDocumentText(text, fileName = '') {
       const cleanName = fileName.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
       const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -3767,29 +3808,113 @@ Datei: ${file.name}`;
             } else {
               // Speziell für Kontoauszugs-PDFs: Mehrzeilen-Extraktion per KI
               if (uploadType === 'BANK' && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))) {
-                const txs = await extractBankTransactionsFromPdf(f);
-                if (txs && txs.length) {
-                  txs.forEach(tx => {
-                    const amt = Math.abs(Number(tx.amount) || 0);
-                    if (!amt) return;
-                    const dir = (tx.direction || '').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE';
-                    const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                // Primär: lokale Mehrzeilen-Erkennung (funktioniert ohne KI)
+                const text = await extractTextFromPdfFile(f);
+                if (text && text.length > 20) {
+                  const lines = extractBankLinesFromText(text);
+                  if (lines && lines.length) {
+                    lines.forEach(tx => {
+                      const amt = Math.abs(Number(tx.amount) || 0);
+                      if (!amt) return;
+                      const dir = tx.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                      state.datevBookings.unshift({
+                        id: crypto.randomUUID(),
+                        date: tx.date || getLocalIsoDate(),
+                        status: 'Kontoauszug',
+                        direction: dir,
+                        partner: String(tx.partner || 'Bank').slice(0, 80),
+                        text: String(tx.purpose || '').slice(0, 140),
+                        docnum: '–',
+                        gross: amt,
+                        vatRate: 0,
+                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                        gegenkonto: '1200'
+                      });
+                      added++;
+                    });
+                    continue;
+                  }
+                }
+                // Optional: KI-Mehrzeilen als Ergänzung, falls lokaler Parser wenig gefunden hat
+                let usedMulti = false;
+                try {
+                  const txs = await extractBankTransactionsFromPdf(f);
+                  if (txs && txs.length) {
+                    txs.forEach(tx => {
+                      const amt = Math.abs(Number(tx.amount) || 0);
+                      if (!amt) return;
+                      const dir = (tx.direction || '').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                      state.datevBookings.unshift({
+                        id: crypto.randomUUID(),
+                        date: parseGermanDateToIso(tx.date) || getLocalIsoDate(),
+                        status: 'Kontoauszug',
+                        direction: dir,
+                        partner: String(tx.partner || 'Bank').slice(0, 80),
+                        text: String(tx.purpose || '').slice(0, 140),
+                        docnum: '–',
+                        gross: amt,
+                        vatRate: auto.vatRate || 0,
+                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                        gegenkonto: '1200'
+                      });
+                      added++;
+                    });
+                    usedMulti = true;
+                  }
+                } catch (e) {
+                  console.warn('Mehrzeilen-Extraktion fehlgeschlagen, Fallback', e);
+                }
+                if (usedMulti) continue;
+                // Fallback: lokalen Text extrahieren und mehrere Zeilen erkennen
+                const text = await extractTextFromPdfFile(f);
+                if (text && text.length > 30) {
+                  const lines = extractBankLinesFromText(text);
+                  if (lines && lines.length) {
+                    lines.forEach(tx => {
+                      const amt = Math.abs(Number(tx.amount) || 0);
+                      if (!amt) return;
+                      const dir = tx.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
+                      const auto = autoClassifySkr03(tx.partner, tx.purpose, dir === 'INCOME' ? amt : -amt);
+                      state.datevBookings.unshift({
+                        id: crypto.randomUUID(),
+                        date: tx.date || getLocalIsoDate(),
+                        status: 'Kontoauszug',
+                        direction: dir,
+                        partner: String(tx.partner || 'Bank').slice(0, 80),
+                        text: String(tx.purpose || '').slice(0, 140),
+                        docnum: '–',
+                        gross: amt,
+                        vatRate: 0,
+                        konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                        gegenkonto: '1200'
+                      });
+                      added++;
+                    });
+                    continue;
+                  }
+                  // Letzter Fallback: einzelne Zeile
+                  const parsed = parseGermanDocumentText(text, f.name);
+                  const amt = Math.abs(parsed.gross || 0);
+                  if (amt > 0) {
+                    const dir = parsed.gross >= 0 ? 'INCOME' : 'EXPENSE';
                     state.datevBookings.unshift({
                       id: crypto.randomUUID(),
-                      date: parseGermanDateToIso(tx.date) || getLocalIsoDate(),
+                      date: parsed.date || getLocalIsoDate(),
                       status: 'Kontoauszug',
                       direction: dir,
-                      partner: String(tx.partner || 'Bank').slice(0, 80),
-                      text: String(tx.purpose || '').slice(0, 140),
-                      docnum: '–',
+                      partner: parsed.partner || f.name,
+                      text: (parsed.excerpt || text.slice(0, 140)),
+                      docnum: parsed.docnum || '–',
                       gross: amt,
-                      vatRate: auto.vatRate || 0,
-                      konto: auto.konto || (dir === 'INCOME' ? '8400' : '3400'),
+                      vatRate: 0,
+                      konto: dir === 'INCOME' ? '8400' : '3400',
                       gegenkonto: '1200'
                     });
                     added++;
-                  });
-                  continue;
+                    continue;
+                  }
                 }
               }
 
