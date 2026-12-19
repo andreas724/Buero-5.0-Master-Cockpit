@@ -833,7 +833,7 @@
         <label class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-500 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition">
           <i data-lucide="landmark" class="w-6 h-6 text-blue-600 mb-1.5"></i>
           <span class="text-xs font-bold text-slate-800 leading-snug">1. Kontoauszug</span>
-          <button type="button" onclick="showMissingReceipts()" class="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Fehlende Belege prüfen</button>
+          
           <span class="text-[10px] text-slate-500 mt-0.5">Sparkasse / VR CSV &amp; PDF</span>
           <input type="file" multiple accept=".csv,.txt,.pdf,image/*" class="hidden" onchange="handleDatevUpload(event, 'BANK')" />
         </label>
@@ -867,6 +867,7 @@
         </label>
       </div>
 
+      <div class="flex justify-end"><button type="button" onclick="showMissingReceipts()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-bold">Fehlende Belege prüfen</button></div>
       <!-- Schnellerfassung einer manuellen Buchung inkl. USt-Auswahl -->
       <form onsubmit="addManualBooking(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
         <input type="date" id="mbDate" required class="col-span-1 sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
@@ -3868,7 +3869,6 @@ Datei: ${file.name}`;
                 }
                 if (usedMulti) continue;
                 // Fallback: lokalen Text extrahieren und mehrere Zeilen erkennen
-                const text = await extractTextFromPdfFile(f);
                 if (text && text.length > 30) {
                   const lines = extractBankLinesFromText(text);
                   if (lines && lines.length) {
